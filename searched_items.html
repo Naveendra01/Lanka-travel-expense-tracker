@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lanka Travel - Search Results</title>
+    <link rel="stylesheet" href="ca1_test.css">
+    <style>
+        /* This style makes the search box stay at the top-left of the screen. */
+        .search-panel {
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            z-index: 1000;
+            background: white;
+            padding: 10px;
+            border-radius: 5px;
+            box-shadow: 0px 2px 3px rgba(0,0,0,0.1);
+        }
+        /* This adds a small space below the search input and button. */
+        .search-panel input, .search-panel button {
+            margin-bottom: 5px;
+        }
+        /* This styles the search button. */
+        .search-panel button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        /* This changes the button color when you move your mouse over it. */
+        .search-panel button:hover {
+            background-color: #0056b3;
+        }
+
+        /* These styles are for messages like "no results" or "error". */
+        .no-results, .error {
+            padding: 15px;
+            text-align: center;
+            width: 100%;
+            background: #f0f0f0;
+            border-radius: 5px;
+            margin-top: 10px;
+            margin-bottom: 10px;
+        }
+
+        /* This makes error messages red. */
+        .error {
+            color: #cc0000;
+            background: #ffe0e0;
+        }
+
+        /* This makes "no results" messages gray. */
+        .no-results {
+            color: #666666;
+        }
+
+        /* This styles each item shown in the shopping cart list. */
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px;
+            border-bottom: 1px solid #eeeeee;
+        }
+
+        /* This styles the name and price of an item in the cart. */
+        .cart-item-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* This styles the button to remove an item from the cart. */
+        .remove-item {
+            background: none;
+            border: none;
+            color: #cc0000;
+            font-size: 18px;
+            cursor: pointer;
+            padding-top: 0px;
+            padding-right: 5px;
+            padding-bottom: 0px;
+            padding-left: 5px;
+        }
+
+        /* This styles the small pop-up messages. */
+        .notification {
+            position: fixed;
+            bottom: 15px;
+            right: 15px;
+            background: #28a745;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+            animation: slideIn 0.3s ease-out;
+            z-index: 1000;
+        }
+
+        /* This makes the notification slide in from the right. */
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* This styles the shopping cart box that slides out. */
+        .cart-sidebar {
+            position: fixed;
+            top: 60px;
+            right: 15px;
+            background: white;
+            padding: 15px;
+            box-shadow: 0px 2px 5px rgba(0,0,0,0.2);
+            display: none;
+            z-index: 999;
+            width: 280px;
+            border-radius: 8px;
+        }
+
+        /* This makes the cart sidebar appear when it has the 'active' class. */
+        .cart-sidebar.active {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        /* This styles the title inside the cart sidebar. */
+        .cart-sidebar h3 {
+            margin-top: 0px;
+            margin-right: 0px;
+            margin-bottom: 10px;
+            margin-left: 0px;
+            color: #333333;
+            font-size: 1.1em;
+        }
+
+        /* This styles the total price in the cart. */
+        #cart-total {
+            margin-top: 10px;
+            margin-bottom: 10px;
+            padding-top: 8px;
+            padding-bottom: 8px;
+            border-top: 1px solid #eeeeee;
+            font-weight: bold;
+            color: #28a745;
+        }
+
+        /* This styles the small cart icon you click to open the cart. */
+        .cart-icon {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            z-index: 1000;
+            cursor: pointer;
+            background: white;
+            padding: 8px 12px;
+            border-radius: 20px;
+            box-shadow: 0px 2px 3px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* This makes the cart icon slightly bigger when you hover over it. */
+        .cart-icon:hover {
+            transform: scale(1.05);
+        }
+
+        /* This styles the number that shows how many items are in the cart. */
+        #cart-count {
+            background: #dc3545;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 50%;
+            font-size: 0.7em;
+            margin-left: 5px;
+        }
+
+        /* This styles the "Empty Cart" button. */
+        button[onclick="clearCart()"] {
+            width: 100%;
+            padding: 8px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background-color 0.2s;
+        }
+
+        /* This changes the "Empty Cart" button color when you hover over it. */
+        button[onclick="clearCart()"]:hover {
+            background: #c82333;
+        }
+
+        /* This styles the "Add to Cart" button on each item card. */
+        .add-to-cart-btn {
+            width: 100%;
+            padding: 8px 15px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.3s ease;
+        }
+
+        /* This changes the "Add to Cart" button when you hover over it. */
+        .add-to-cart-btn:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+
+        /* This styles the "Go to Checkout" button. */
+        .checkout-btn {
+            width: 100%;
+            padding: 8px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.3s ease;
+        }
+
+        /* This changes the "Go to Checkout" button when you hover over it. */
+        .checkout-btn:hover {
+            background: #0056b3;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <!-- This is the search box at the top-left of our page. -->
+    <div class="search-panel">
+        <input type="text" id="searchDestination" placeholder="Where do you want to go?">
+        <input type="text" id="from" placeholder="Where are you starting from?">
+        <button onclick="searchAgain()">Find Stuff!</button>
+    </div>
+
+    <!-- This is the small cart icon at the top-right of our page. -->
+    <div class="cart-icon" onclick="toggleCart()">
+        <span>My Cart</span>
+        <span id="cart-count" class="badge">0</span>
+    </div>
+
+    <!-- This is the shopping cart box that slides out from the side. -->
+    <div id="cart-sidebar" class="cart-sidebar">
+        <h3>My Shopping Cart</h3>
+        <div id="cart-items"></div>
+        <div id="cart-total">Total: $0.00</div>
+        <button onclick="clearCart()">Empty Cart</button>
+        <button onclick="checkout()" class="checkout-btn">Go to Checkout</button>
+    </div>
+
+    <!-- This is the main area where search results will appear. -->
+    <div class="container">
+        <!-- This section is for hotels we find. -->
+        <div id="hotels" class="section">
+            <div class="section-title">Hotels to Stay</div>
+            <div class="cards"></div>
+        </div>
+        <!-- This section is for restaurants we find. -->
+        <div id="restaurants" class="section">
+            <div class="section-title">Places to Eat</div>
+            <div class="cards"></div>
+        </div>
+        <!-- This section is for vehicles we find. -->
+        <div id="vehicles" class="section">
+            <div class="section-title">Ways to Travel</div>
+            <div class="cards"></div>
+        </div>
+    </div>
+
+    <script>
+        // This code runs when the whole page is loaded.
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get information from the web address (URL).
+            const urlParams = new URLSearchParams(window.location.search);
+            let destination = urlParams.get('destination');
+            let numPeople = urlParams.get('numPeople');
+            let from = urlParams.get('from');
+
+            // Check if URL parameters are empty, and if so, try to load from localStorage
+            if (!destination && !numPeople && !from) {
+                const storedSearchParams = JSON.parse(localStorage.getItem('searchParams') || '{}');
+                destination = storedSearchParams.destination || '';
+                numPeople = storedSearchParams.numPeople || '';
+                from = storedSearchParams.from || '';
+            } else {
+                // If URL parameters exist, update localStorage
+                localStorage.setItem('searchParams', JSON.stringify({
+                    destination: destination,
+                    numPeople: numPeople,
+                    from: from
+                }));
+            }
+            
+            // Put the search details into the search boxes.
+            document.getElementById('searchDestination').value = destination || '';
+            document.getElementById('from').value = from || '';
+            
+            // This function gets search results from our server.
+            async function fetchSearchResults() {
+                try {
+                    // Ask our PHP file for data about hotels, restaurants, and vehicles.
+                    const response = await fetch(`cal_test.php?destination=${encodeURIComponent(destination || '')}&numPeople=${encodeURIComponent(numPeople || '')}&from=${encodeURIComponent(from || '')}`);
+                    
+                    // If the server didn't respond well, show an error.
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok.');
+                    }
+                    
+                    let data = await response.json(); // Turn the data into a readable object.
+                    
+                    if (data && data.error) {
+                        // If the response contains an error message, display it.
+                        document.querySelectorAll('.section').forEach(section => {
+                            section.querySelector('.cards').innerHTML =
+                                `<div class="error">${data.error}</div>`;
+                        });
+                        return;
+                    }
+
+                    if (data) {
+                        // Clear old cards before showing new ones.
+                        document.querySelectorAll('.cards').forEach(section => {
+                            section.innerHTML = '';
+                        });
+
+                        // Put the new data into our sections.
+                        populateCards('hotels', data.hotels);
+                        populateCards('restaurants', data.restaurants);
+                        populateCards('vehicles', data.vehicles);
+
+                        // If no results were found, show a message.
+                        if (!data.hotels.length && !data.restaurants.length && !data.vehicles.length) {
+                            document.querySelectorAll('.section').forEach(section => {
+                                section.querySelector('.cards').innerHTML =
+                                    '<div class="no-results">No results found for your search. Please try again!</div>';
+                            });
+                        }
+                    }
+                } catch (error) {
+                    // If there's any problem, show an error message.
+                    console.error('Error fetching data:', error);
+                    document.querySelectorAll('.section').forEach(section => {
+                        section.querySelector('.cards').innerHTML =
+                            '<div class="error">Something went wrong loading the data. Please try again later.</div>';
+                    });
+                }
+            }
+
+            fetchSearchResults(); // Run the search when the page first loads.
+            updateCartDisplay(); // Also update the cart display.
+        });
+
+        // This function runs when you click the "Find Stuff!" button.
+        function searchAgain() {
+            const destination = document.getElementById('searchDestination').value;
+            const from = document.getElementById('from').value;
+            const searchParams = JSON.parse(localStorage.getItem('searchParams') || '{}');
+            
+            searchParams.destination = destination;
+            searchParams.from = from;
+            localStorage.setItem('searchParams', JSON.stringify(searchParams));
+            
+            // Make a new web address with the updated search info and go to that address.
+            const queryString = `?destination=${encodeURIComponent(destination)}&numPeople=${encodeURIComponent(searchParams.numPeople || '')}&from=${encodeURIComponent(from || '')}`;
+            window.location.search = queryString;
+        }
+
+        // This function puts the items into their correct boxes on the page.
+        function populateCards(sectionId, items) {
+            const section = document.getElementById(sectionId);
+            if (!section) return;
+            
+            const cardsContainer = section.querySelector('.cards');
+            if (!cardsContainer) return;
+            
+            cardsContainer.innerHTML = ''; // Clear old cards.
+
+            // If there are no items to show, display a "No data" message.
+            if (!items || items.length === 0) {
+                cardsContainer.innerHTML = '<div class="no-data">No items to show here.</div>';
+                return;
+            }
+
+            // For each item, make a new card to display it.
+            items.forEach(item => {
+                console.log(item);
+                
+                if (!item) return;
+                
+                const card = document.createElement('div');
+                card.className = 'card';
+                
+                let priceDisplay = '';
+                let price = 0;
+                
+                // Figure out the price and how to display it based on the item type.
+                switch(sectionId) {
+                    case 'hotels':
+                        priceDisplay = `$${parseFloat(item.pricePerNight || 0).toFixed(2)} per night`;
+                        price = parseFloat(item.pricePerNight || 0);
+                        break;
+                    case 'restaurants':
+                        priceDisplay = `$${parseFloat(item.Price || 0).toFixed(2)} per dish`;
+                        price = parseFloat(item.Price || 0);
+                        break;
+                    case 'vehicles':
+                        priceDisplay = `$${parseFloat(item.price_for_kilometer || 0).toFixed(2)} per kilometer`;
+                        price = parseFloat(item.price_for_kilometer || 0);
+                        break;
+                }
+
+                // Clean up the business name.
+                const businessName = item.businessName ? item.businessName.replace(/['"\\]/g, '') : 'No Name Available';
+                
+                // Put all the item's information into the card.
+                card.innerHTML = `
+                    <img src="${item.image ? atob(item.image).split(',')[0] : 'placeholder.jpg'}" alt="${businessName}" onerror="this.src='placeholder.jpg'" class="card-image">
+                    <div class="card-body">
+                        <div class="card-title">${businessName}</div>
+                        <div class="card-text">
+                            <strong>Location:</strong> ${item.location || 'Unknown Location'}<br>
+                            ${sectionId === 'hotels' ? `<strong>Rooms:</strong> ${item.numRooms || 'N/A'}<br>` : ''}
+                            ${sectionId === 'vehicles' ? `<strong>Vehicle Type:</strong> ${item.vehicle_type || 'N/A'}<br>` : ''}
+                            <strong>Price:</strong> ${priceDisplay}
+                        </div>
+                        <a href="searched_details.html?id=${item.id || 0}&type=${sectionId.slice(0, -1)}" class="add-to-cart-btn" style="background-color: #007bff; margin-bottom: 5px;">See More Details</a>
+                        <button onclick="addToCart(${item.id || 0}, '${sectionId.slice(0, -1)}', '${businessName}', ${price}, '${priceDisplay}', '${item.username || ''}')" class="add-to-cart-btn">
+                            Add to My Cart
+                        </button>
+                    </div>`;
+                cardsContainer.appendChild(card); // Add the new card to the page.
+            });
+        }
+
+        // This function shows a small message at the bottom-right of the screen.
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            // Make the message disappear after 3 seconds.
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // This function adds an item to our shopping cart.
+        function addToCart(itemId, itemType, businessName, price, priceDisplay, sellerUsername) {
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            
+            // Make a new item object for the cart.
+            const cartItem = {
+                id: itemId,
+                type: itemType,
+                name: businessName,
+                price: price,
+                priceDisplay: priceDisplay,
+                sellerUsername: sellerUsername
+            };
+            
+            cart.push(cartItem); // Add the new item to the cart list.
+            localStorage.setItem('cart', JSON.stringify(cart)); // Save the updated cart.
+            console.log('Cart after adding item:', cart);
+            updateCartDisplay(); // Show the updated cart.
+            showNotification('Item added to cart successfully!');
+        }
+
+        // This function updates what we see in the shopping cart box and the cart icon number.
+        function updateCartDisplay() {
+            const cartItems = document.getElementById('cart-items');
+            const cartTotal = document.getElementById('cart-total');
+            const cartCount = document.getElementById('cart-count');
+            
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            cartCount.textContent = cart.length;
+            cartItems.innerHTML = ''; // Clear old items from the display.
+            
+            let total = 0;
+            
+            // For each item in the cart, show it in the list and add its price to the total.
+            cart.forEach((item, index) => {
+                const itemElement = document.createElement('div');
+                itemElement.className = 'cart-item';
+                itemElement.innerHTML = `
+                    <div class="cart-item-details">
+                        <span>${item.name}</span>
+                        <span>${item.priceDisplay}</span>
+                    </div>
+                    <button onclick="removeFromCart(${index})" class="remove-item">X</button>
+                `;
+                cartItems.appendChild(itemElement);
+                total += parseFloat(item.price);
+            });
+            
+            cartTotal.textContent = `Total: $${total.toFixed(2)}`;
+        }
+
+        // This function removes an item from the cart.
+        function removeFromCart(index) {
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            cart.splice(index, 1); // Remove the item at this position.
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartDisplay(); // Show the updated cart.
+            showNotification('Item removed from cart.');
+        }
+
+        // This function clears everything from the cart.
+        function clearCart() {
+            localStorage.removeItem('cart'); // Delete the entire cart.
+            updateCartDisplay(); // Show an empty cart.
+            showNotification('Your cart is now empty!');
+        }
+
+        // This function makes the cart sidebar appear or disappear.
+        function toggleCart() {
+            const cartSidebar = document.getElementById('cart-sidebar');
+            cartSidebar.classList.toggle('active'); // Add or remove the 'active' style.
+        }
+
+        // This function takes you to the checkout page.
+        function checkout() {
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            if (cart.length === 0) {
+                showNotification('Your cart is empty! Please add some items first.');
+                return;
+            }
+            window.location.href = 'checkout.html';
+        }
+    </script>
+</body>
+</html>

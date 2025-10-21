@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Details</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+            color: #333;
+        }
+        .container {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: #fff;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            border-radius: 8px;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .image-gallery {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin: 20px auto;
+        }
+        .image-gallery img {
+            max-width: 100%;
+            height: 200px; /* Fixed height for consistency */
+            object-fit: cover;
+            border-radius: 8px;
+            flex: 1 1 calc(33% - 20px); /* 3 images per row, with gap */
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        @media (max-width: 768px) {
+            .image-gallery img {
+                flex: 1 1 calc(50% - 10px); /* 2 images per row on smaller screens */
+            }
+        }
+        @media (max-width: 480px) {
+            .image-gallery img {
+                flex: 1 1 100%; /* 1 image per row on very small screens */
+            }
+        }
+        .detail-section {
+            margin-bottom: 15px;
+        }
+        .detail-section label {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+        }
+        .detail-section p {
+            margin: 0;
+            padding-left: 10px;
+        }
+        .back-button {
+            display: block;
+            text-align: center;
+            margin-top: 30px;
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+        .back-button:hover {
+            background-color: #0056b3;
+        }
+        #loading-message {
+            text-align: center;
+            font-size: 1.2em;
+            color: #666;
+            margin-top: 50px;
+        }
+    </style>
+</head>
+<body>
+    <nav style="background-color: #333; padding: 10px 0; text-align: center;">
+        <a href="home.html" style="color: white; text-decoration: none; margin: 0 15px;">Home</a>
+        <a href="hotels.php" style="color: white; text-decoration: none; margin: 0 15px;">Hotels</a>
+        <a href="#" style="color: white; text-decoration: none; margin: 0 15px;">About</a>
+        <a href="#" style="color: white; text-decoration: none; margin: 0 15px;">Contact</a>
+    </nav>
+
+    <div class="container">
+        <h1 id="detail-title">Loading Details...</h1>
+        <div id="loading-message">Fetching details...</div>
+        <div id="detail-content" style="display: none;">
+            <div id="image-gallery" class="image-gallery">
+                <!-- Images will be dynamically loaded here -->
+            </div>
+            <div class="detail-section">
+                <label>Business Name:</label>
+                <p id="business-name"></p>
+            </div>
+            <div class="detail-section">
+                <label>Business Type:</label>
+                <p id="business-type"></p>
+            </div>
+            <div class="detail-section">
+                <label>Location:</label>
+                <p id="location"></p>
+            </div>
+            <div class="detail-section" id="price-section">
+                <label id="price-label"></label>
+                <p id="price-value"></p>
+            </div>
+            <div class="detail-section" id="rooms-section" style="display: none;">
+                <label>Number of Rooms:</label>
+                <p id="num-rooms"></p>
+            </div>
+            <div class="detail-section">
+                <label>Contact No:</label>
+                <p id="contact-no"></p>
+            </div>
+            <div class="detail-section">
+                <label>Email:</label>
+                <p id="email"></p>
+            </div>
+            <button id="add-to-cart-detail-btn" class="add-to-cart-btn" style="display: none; width: 100%; margin-top: 20px;">Add to Cart</button>
+        </div>
+        <a href="javascript:history.back()" class="back-button">Back</a>
+    </div>
+
+    <script>
+        // Ensures the script runs after the DOM is fully loaded.
+        document.addEventListener('DOMContentLoaded', () => {
+            // Get URL parameters from the current window location.
+            const urlParams = new URLSearchParams(window.location.search);
+            const id = urlParams.get('id'); // Get the 'id' parameter (e.g., seller ID).
+            const businessType = urlParams.get('type'); // Get the 'type' parameter (e.g., 'hotel', 'restaurant', or 'vehicle').
+
+            // Get references to various HTML elements where details will be displayed.
+            const detailTitle = document.getElementById('detail-title');
+            const loadingMessage = document.getElementById('loading-message');
+            const detailContent = document.getElementById('detail-content');
+            const businessName = document.getElementById('business-name');
+            const businessTypeElem = document.getElementById('business-type');
+            const locationElem = document.getElementById('location');
+            const priceSection = document.getElementById('price-section');
+            const priceLabel = document.getElementById('price-label');
+            const priceValue = document.getElementById('price-value');
+            const roomsSection = document.getElementById('rooms-section');
+            const numRooms = document.getElementById('num-rooms');
+            const contactNo = document.getElementById('contact-no');
+            const email = document.getElementById('email');
+            const addToCartDetailBtn = document.getElementById('add-to-cart-detail-btn');
+
+            // Validate if both 'id' and 'businessType' parameters are present in the URL.
+            if (!id || !businessType) {
+                detailTitle.textContent = "Error: Missing Parameters";
+                loadingMessage.textContent = "Please provide both 'id' and 'type' in the URL.";
+                return; // Stop execution if parameters are missing.
+            }
+
+            /**
+             * @async
+             * @function fetchCardDetails
+             * @description Fetches detailed information for a specific business (hotel, restaurant, or vehicle)
+             *              from `fetch_card_details.php` based on its ID and type, then populates the HTML elements.
+             */
+            const fetchCardDetails = async () => {
+                try {
+                    // Construct the API endpoint with encoded ID and business type.
+                    const response = await fetch(`fetch_card_details.php?id=${encodeURIComponent(id)}&type=${encodeURIComponent(businessType)}`);
+                    const result = await response.json(); // Parse the JSON response.
+
+                    // Check if the fetch was successful and data is available.
+                    if (result.success && result.data) {
+                        const item = result.data; // Extract the item data.
+                        detailTitle.textContent = item.businessName || 'Details'; // Set the main title.
+
+                        // Display all images associated with the item.
+                        const imageGallery = document.getElementById('image-gallery');
+                        imageGallery.innerHTML = ''; // Clear any existing images.
+                        // Split the comma-separated image string, trim whitespace, and filter out empty strings.
+                        const images = (item.image || '').split(',').map(img => img.trim()).filter(img => img !== '');
+
+                        if (images.length > 0) {
+                            // If images exist, create and append an <img> element for each.
+                            images.forEach(src => {
+                                const imgElement = document.createElement('img');
+                                imgElement.src = src; // Set the image source.
+                                imgElement.alt = item.businessName || 'Image'; // Set alt text for accessibility.
+                                imageGallery.appendChild(imgElement); // Add image to the gallery.
+                            });
+                        } else {
+                            // If no images are found, display a placeholder image.
+                            const imgElement = document.createElement('img');
+                            imgElement.src = 'https://via.placeholder.com/400x300?text=No+Image';
+                            imgElement.alt = 'No Image';
+                            imageGallery.appendChild(imgElement);
+                        }
+
+                        // Populate general business details.
+                        businessName.textContent = item.businessName || 'N/A';
+                        businessTypeElem.textContent = item.businessType || 'N/A';
+                        locationElem.textContent = item.location || 'N/A';
+                        contactNo.textContent = item.contact_no || 'N/A';
+                        email.textContent = item.email || 'N/A';
+
+                        // Handle price and rooms display based on the business type.
+                        if (item.businessType === 'hotel') {
+                            priceLabel.textContent = 'Price Per Night:';
+                            // Format price to 2 decimal places if available, otherwise 'N/A'.
+                            priceValue.textContent = item.pricePerNight ? `$${parseFloat(item.pricePerNight).toFixed(2)}` : 'N/A';
+                            roomsSection.style.display = 'block'; // Show rooms section for hotels.
+                            numRooms.textContent = item.numRooms || 'N/A';
+                        } else if (item.businessType === 'restaurant') {
+                            priceLabel.textContent = 'Price Per Pax:';
+                            priceValue.textContent = item.pricePerPax ? `$${parseFloat(item.pricePerPax).toFixed(2)}` : 'N/A';
+                            roomsSection.style.display = 'none'; // Hide rooms section for restaurants.
+                        } else if (item.businessType === 'vehicle') {
+                            priceLabel.textContent = 'Price Per Kilometer:';
+                            priceValue.textContent = item.price_for_kilometer ? `$${parseFloat(item.price_for_kilometer).toFixed(2)}` : 'N/A';
+                            roomsSection.style.display = 'none'; // Hide rooms section for vehicles.
+                        } else {
+                            // Hide both price and rooms sections if business type is unknown or not applicable.
+                            priceSection.style.display = 'none';
+                            roomsSection.style.display = 'none';
+                        }
+
+                        // Hide loading message and show the detailed content.
+                        loadingMessage.style.display = 'none';
+                        detailContent.style.display = 'block';
+
+                        // Show "Add to Cart" button and set its functionality
+                        addToCartDetailBtn.style.display = 'block';
+                        let price = 0;
+                        let priceDisplay = '';
+
+                        switch(businessType) {
+                            case 'hotel':
+                                price = parseFloat(item.pricePerNight || 0);
+                                priceDisplay = `$${price.toFixed(2)} per night`;
+                                break;
+                            case 'restaurant':
+                                price = parseFloat(item.pricePerPax || 0);
+                                priceDisplay = `$${price.toFixed(2)} per pax`;
+                                break;
+                            case 'vehicle':
+                                price = parseFloat(item.price_for_kilometer || 0);
+                                priceDisplay = `$${price.toFixed(2)} per kilometer`;
+                                break;
+                        }
+
+                        addToCartDetailBtn.onclick = () => {
+                            addToCart(item.id, businessType, item.businessName, price, priceDisplay);
+                        };
+
+                    } else {
+                        // If data fetching was not successful, display an error message.
+                        detailTitle.textContent = "Details Not Found";
+                        loadingMessage.textContent = result.message || "Could not fetch details for this item.";
+                        detailContent.style.display = 'none'; // Hide content section.
+                        addToCartDetailBtn.style.display = 'none'; // Hide add to cart button if no details
+                    }
+                } catch (error) {
+                    // Catch and log any network or parsing errors.
+                    console.error('Error fetching card details:', error);
+                    detailTitle.textContent = "Error";
+                    loadingMessage.textContent = "An error occurred while fetching details.";
+                    detailContent.style.display = 'none'; // Hide content section.
+                }
+            };
+
+            // Call the function to fetch and display card details when the DOM is ready.
+            fetchCardDetails();
+        });
+
+        // Re-using addToCart and showNotification functions from ca1_test.html
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        function addToCart(itemId, sectionId, businessName, price, priceDisplay) {
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const cartItem = {
+                id: itemId,
+                type: sectionId,
+                name: businessName,
+                price: price,
+                priceDisplay: priceDisplay
+            };
+            cart.push(cartItem);
+            localStorage.setItem('cart', JSON.stringify(cart));
+            showNotification('Item added to cart successfully!');
+        }
+    </script>
+</body>
+</html>

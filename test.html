@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Image Card Example</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+      width: 300px;
+      transition: transform 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-8px);
+    }
+
+    .card img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+    }
+
+    .card-content {
+      padding: 15px;
+    }
+
+    .card-content h3 {
+      margin: 0;
+      font-size: 1.3rem;
+    }
+
+    .card-content p {
+      margin: 8px 0 15px;
+      color: #555;
+      font-size: 0.95rem;
+    }
+
+    .card-content a {
+      text-decoration: none;
+      color: white;
+      background: #007BFF;
+      padding: 10px 15px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      transition: background 0.3s;
+    }
+
+    .card-content a:hover {
+      background: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <img src="https://placekitten.com/400/250" alt="Cute Kitten">
+    <div class="card-content">
+      <h3>Cute Kitten</h3>
+      <p>This is a sample description for the image card. You can put anything here.</p>
+      <a href="#">Read More</a>
+    </div>
+  </div>
+</body>
+</html>

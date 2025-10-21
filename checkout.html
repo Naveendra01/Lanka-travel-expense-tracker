@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Cart & Travel Plan</title>
+    <script async defer
+        src="goggle maps api key">
+    </script>
+    <script>
+        // This function starts the Google Map and shows the travel route.
+        function initMap() {
+            console.log("Map initialization started.");
+            // Get the starting and ending locations from saved search information.
+            const searchParameters = JSON.parse(localStorage.getItem('searchParams') || '{}');
+            const startingLocation = searchParameters.from;
+            const endingDestination = searchParameters.destination;
+
+            // If we don't have both locations, show a message instead of a map.
+            if (!startingLocation || !endingDestination) {
+                document.getElementById('map').innerHTML =
+                    '<div class="empty-cart"><span class="icon">&#128680;</span><h3>Route information not available</h3><p>Please go back to the search page and enter a starting point and destination.</p></div>';
+                return;
+            }
+
+            // Show the "from" and "to" places on the page.
+            document.getElementById('route-from').textContent = startingLocation;
+            document.getElementById('route-to').textContent = endingDestination;
+
+            // Make a new Google Map, centered on Sri Lanka.
+            const mapOptions = {
+                zoom: 7,
+                center: { lat: 7.8731, lng: 80.7718 },
+            };
+            const googleMap = new google.maps.Map(document.getElementById('map'), mapOptions);
+
+            // Use Google's service to find directions.
+            const directionsService = new google.maps.DirectionsService();
+            const directionsRenderer = new google.maps.DirectionsRenderer({
+                map: googleMap
+            });
+
+            // Ask for directions from the starting location to the destination.
+            directionsService.route({
+                origin: startingLocation + ', Sri Lanka',
+                destination: endingDestination + ', Sri Lanka',
+                travelMode: google.maps.TravelMode.DRIVING
+            }, function(response, status) {
+                // When we get the answer from Google Maps.
+                if (status === 'OK') {
+                    directionsRenderer.setDirections(response);
+                    
+                    // Get the distance and time from the route.
+                    const routeDetails = response.routes[0];
+                    const firstLegOfRoute = routeDetails.legs[0];
+                    
+                    // Show the distance and time on our page.
+                    document.getElementById('route-distance').textContent = firstLegOfRoute.distance.text;
+                    document.getElementById('route-duration').textContent = firstLegOfRoute.duration.text;
+
+                    // Save distance in local storage for price calculation.
+                    localStorage.setItem('travelDistance', firstLegOfRoute.distance.value / 1000);
+                } else {
+                    // If Google Maps couldn't find a route, show an error message.
+                    document.getElementById('map').innerHTML =
+                        '<div class="empty-cart"><span class="icon">&#128680;</span><h3>Could not calculate route</h3><p>Please check the locations you entered and try again.</p></div>';
+                }
+            });
+        }
+
+        // This code runs when the page is fully loaded.
+        document.addEventListener('DOMContentLoaded', async function() {
+            await loadCartItems();
+            setupDownloadButton();
+        });
+
+        // This function loads items from our shopping cart and shows them on the page.
+        async function loadCartItems() {
+            const cartItemsList = JSON.parse(localStorage.getItem('cart')) || [];
+            const cartItemsContainerDiv = document.getElementById('cart-items');
+            const cartTotalDisplay = document.getElementById('cart-total');
+            let totalAmount = 0;
+
+            // If the cart is empty, show a message.
+            if (cartItemsList.length === 0) {
+                cartItemsContainerDiv.innerHTML = `
+                    <div class="empty-cart">
+                        <span class="icon">&#128722;</span>
+                        <h3>Your cart is empty!</h3>
+                        <p>Go back to the search results page to add some items to your cart.</p>
+                    </div>`;
+                return;
+            }
+            
+            const fetchPromises = [];
+
+            // For each item in the cart, make a new display for it.
+            cartItemsList.forEach(itemInCart => {
+                const itemDisplayElement = document.createElement('div');
+                itemDisplayElement.className = 'cart-item';
+                itemDisplayElement.innerHTML = `
+                    <div class="item-details">
+                        <h5>${itemInCart.name}</h5>
+                        <div class="item-type">${itemInCart.type}</div>
+                        <div class="item-price" id="item-price-${itemInCart.id}">${itemInCart.priceDisplay}</div>
+                        <div class="seller-contact-info" id="seller-contact-${itemInCart.id}">
+                            <!-- Seller contact details will be loaded here -->
+                        </div>
+                    </div>
+                `;
+                cartItemsContainerDiv.appendChild(itemDisplayElement);
+                
+                // Get and show seller contact details.
+                if (itemInCart.sellerUsername) {
+                    fetchPromises.push(fetchSellerContact(itemInCart.sellerUsername, `seller-contact-${itemInCart.id}`, itemInCart));
+                }
+
+                let itemPrice = parseFloat(itemInCart.price);
+                let itemCalculatedPrice = itemPrice;
+
+                // If the item is a vehicle, calculate its price based on travel distance.
+                if (itemInCart.type === 'vehicle') {
+                    const travelDistance = parseFloat(localStorage.getItem('travelDistance')) || 1;
+                    itemCalculatedPrice = itemPrice * travelDistance * 2; // Multiply by 2 for return trip.
+                    itemInCart.calculatedPrice = itemCalculatedPrice;
+                    itemInCart.priceDisplay = `$${itemCalculatedPrice.toFixed(2)} (for ${travelDistance.toFixed(2)} km return trip)`;
+                }
+                totalAmount += itemCalculatedPrice;
+            });
+
+            await Promise.all(fetchPromises); // Wait for all seller contact fetches to finish.
+
+            // Update the displayed price for vehicles after calculation.
+            cartItemsList.forEach(itemInCart => {
+                if (itemInCart.type === 'vehicle') {
+                    const priceElement = document.getElementById(`item-price-${itemInCart.id}`);
+                    if (priceElement) {
+                        priceElement.textContent = itemInCart.priceDisplay;
+                    }
+                }
+            });
+
+            localStorage.setItem('processedCart', JSON.stringify(cartItemsList)); // Save processed cart for document generation.
+
+            // Show the final total price.
+            cartTotalDisplay.textContent = `$${totalAmount.toFixed(2)}`;
+            localStorage.setItem('finalTotalAmount', totalAmount.toFixed(2));
+        }
+
+        // This function gets seller contact details.
+        async function fetchSellerContact(username, elementId, itemInCart) {
+            try {
+                const response = await fetch(`fetch_seller_contact.php?username=${encodeURIComponent(username)}`);
+                const result = await response.json();
+
+                if (result.success) {
+                    const seller = result.data;
+                    const contactDiv = document.getElementById(elementId);
+                    if (contactDiv) {
+                        contactDiv.innerHTML = `
+                            <p><strong>Seller:</strong> ${seller.businessName}</p>
+                            <p><strong>Contact:</strong> ${seller.contact_no}</p>
+                            <p><strong>Email:</strong> ${seller.email}</p>
+                        `;
+                        itemInCart.sellerDetails = seller;
+                    }
+                } else {
+                    console.error('Failed to fetch seller contact:', result.message);
+                }
+            } catch (error) {
+                console.error('Error fetching seller contact:', error);
+            }
+        }
+
+        // This function sets up the download button.
+        function setupDownloadButton() {
+            const downloadButton = document.querySelector('.download-button');
+            if (downloadButton) {
+                downloadButton.addEventListener('click', function(event) {
+                    event.preventDefault();
+
+                    const processedCart = JSON.parse(localStorage.getItem('processedCart')) || [];
+                    const finalTotalAmount = localStorage.getItem('finalTotalAmount') || '0.00';
+                    const searchParams = JSON.parse(localStorage.getItem('searchParams') || '{}');
+                    const travelDistance = localStorage.getItem('travelDistance') || 'N/A';
+                    const routeDuration = document.getElementById('route-duration').textContent || 'N/A';
+
+                    // Create a hidden form to send data.
+                    const form = document.createElement('form');
+                    form.action = 'generate_document.php';
+                    form.method = 'POST';
+                    form.target = '_blank';
+
+                    // Add cart items to the form.
+                    const cartInput = document.createElement('input');
+                    cartInput.type = 'hidden';
+                    cartInput.name = 'cartItems';
+                    cartInput.value = JSON.stringify(processedCart);
+                    form.appendChild(cartInput);
+
+                    // Add total amount to the form.
+                    const totalInput = document.createElement('input');
+                    totalInput.type = 'hidden';
+                    totalInput.name = 'totalAmount';
+                    totalInput.value = finalTotalAmount;
+                    form.appendChild(totalInput);
+
+                    // Add route details to the form.
+                    const fromInput = document.createElement('input');
+                    fromInput.type = 'hidden';
+                    fromInput.name = 'fromLocation';
+                    fromInput.value = searchParams.from || 'N/A';
+                    form.appendChild(fromInput);
+
+                    const toInput = document.createElement('input');
+                    toInput.type = 'hidden';
+                    toInput.name = 'toLocation';
+                    toInput.value = searchParams.destination || 'N/A';
+                    form.appendChild(toInput);
+
+                    const distanceInput = document.createElement('input');
+                    distanceInput.type = 'hidden';
+                    distanceInput.name = 'distance';
+                    distanceInput.value = travelDistance + ' km';
+                    form.appendChild(distanceInput);
+
+                    const durationInput = document.createElement('input');
+                    durationInput.type = 'hidden';
+                    durationInput.name = 'duration';
+                    durationInput.value = routeDuration;
+                    form.appendChild(durationInput);
+
+                    document.body.appendChild(form);
+                    form.submit();
+                    document.body.removeChild(form);
+                });
+            }
+        }
+    </script>
+    <style>
+        /* Basic styles for the whole page. */
+        body {
+            font-family: sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f0f0f0;
+            color: #333333;
+            line-height: 1.5;
+        }
+        /* Main container for everything on the checkout page. */
+        .checkout-container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 20px;
+            background-color: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0px 2px 8px rgba(0,0,0,0.1);
+        }
+
+        /* Box for showing what's in the cart. */
+        .cart-summary {
+            background: #ffffff;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0px 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        /* Each item listed in the cart summary. */
+        .cart-item {
+            background: #f9f9f9;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform 0.2s ease;
+        }
+
+        /* What happens when you put your mouse over a cart item. */
+        .cart-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0px 2px 6px rgba(0,0,0,0.15);
+        }
+
+        /* Details like name and type of item. */
+        .item-details h5 {
+            margin: 0;
+            color: #333333;
+            font-size: 1em;
+        }
+
+        /* Type of item (hotel, restaurant, vehicle). */
+        .item-type {
+            color: #666666;
+            font-size: 0.85em;
+            margin: 3px 0;
+        }
+
+        /* Price of the item. */
+        .item-price {
+            color: #28a745;
+            font-weight: bold;
+            font-size: 1em;
+        }
+
+        /* Section for showing the total amount. */
+        .total-section {
+            border-top: 1px solid #eeeeee;
+            margin-top: 15px;
+            padding-top: 15px;
+            text-align: right;
+        }
+
+        /* The actual total amount text. */
+        .total-amount {
+            font-size: 1.3em;
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        /* Button to go back to search results. */
+        .back-button {
+            display: inline-block;
+            padding: 10px 15px;
+            background: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            transition: background-color 0.2s ease;
+        }
+
+        /* What happens when you put your mouse over the back button. */
+        .back-button:hover {
+            background: #0056b3;
+        }
+
+        /* Message for an empty cart. */
+        .empty-cart {
+            text-align: center;
+            padding: 30px;
+            color: #666666;
+        }
+
+        /* Icon for empty cart. */
+        .empty-cart .icon {
+            font-size: 2.5em;
+            color: #cccccc;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        /* For smaller screens (like phones), stack cart items vertically. */
+        @media (max-width: 768px) {
+            .checkout-container {
+                margin: 15px;
+                padding: 15px;
+            }
+
+            .cart-item {
+                flex-direction: column;
+                text-align: center;
+            }
+            .item-price {
+                margin-top: 8px;
+            }
+
+            /* Adjust map height for smaller screens. */
+            #map {
+                height: 300px;
+            }
+
+            /* Adjust route info for smaller screens. */
+            .route-info {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .route-detail {
+                padding: 5px 0;
+                border-bottom: 1px solid #eee;
+            }
+
+            .route-detail:last-child {
+                border-bottom: none;
+            }
+
+            /* Adjust font sizes for better readability on mobile. */
+            h2 {
+                font-size: 1.5em;
+            }
+            h4 {
+                font-size: 1.1em;
+            }
+            .total-amount {
+                font-size: 1.1em;
+            }
+            .download-button, .back-button {
+                padding: 10px 20px;
+                font-size: 0.9em;
+            }
+        }
+
+        /* Box for showing the travel route. */
+        .route-container {
+            background: #ffffff;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0px 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        /* The map area. */
+        #map {
+            width: 100%;
+            height: 600px;
+            border-radius: 8px;
+            margin-top: 15px;
+            margin-bottom: 15px;
+        }
+
+        /* Information about the route (from, to, distance, duration). */
+        .route-info {
+            display: flex;
+            justify-content: space-around;
+            background: #f9f9f9;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        /* Each piece of route information. */
+        .route-detail {
+            text-align: center;
+        }
+
+        /* Label for route details (like "From"). */
+        .route-detail .label {
+            color: #666666;
+            font-size: 0.85em;
+            margin-bottom: 3px;
+        }
+
+        /* The actual value of the route detail (like "Kandy"). */
+        .route-detail .value {
+            color: #007bff;
+            font-weight: bold;
+            font-size: 1em;
+        }
+
+        /* Styles for the document download section. */
+        .document-section {
+            background: #ffffff;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0px 2px 5px rgba(0,0,0,0.1);
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .document-section p {
+            margin-bottom: 15px;
+            font-size: 1.1em;
+            color: #555555;
+        }
+
+        .download-button {
+            display: inline-block;
+            padding: 12px 25px;
+            background: #28a745;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: bold;
+            transition: background-color 0.2s ease;
+        }
+
+        .download-button:hover {
+            background: #218838;
+        }
+    </style>
+</head>
+<body>
+    <div class="checkout-container">
+        <!-- Button to go back to search results page. -->
+        <a href="ca1_test.html" class="back-button">
+            &#8592; Back to Search Results
+        </a>
+
+        <!-- Section for showing the travel route on a map. -->
+        <div class="route-container">
+            <h2 style="text-align: center; color: #444444; margin-bottom: 20px;">Your Travel Route</h2>
+            <div id="map"></div>
+            <div class="route-info">
+                <div class="route-detail">
+                    <div class="label">From</div>
+                    <div class="value" id="route-from">Loading...</div>
+                </div>
+                <div class="route-detail">
+                    <div class="label">To</div>
+                    <div class="value" id="route-to">Loading...</div>
+                </div>
+                <div class="route-detail">
+                    <div class="label">Distance</div>
+                    <div class="value" id="route-distance">Calculating...</div>
+                </div>
+                <div class="route-detail">
+                    <div class="label">Time</div>
+                    <div class="value" id="route-duration">Calculating...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section for showing what items are in the shopping cart. -->
+        <div class="cart-summary">
+            <h2 style="text-align: center; color: #444444; margin-bottom: 20px;">Your Cart Details</h2>
+            <div id="cart-items">
+                <!-- Cart items will be put here by JavaScript. -->
+            </div>
+            <div class="total-section">
+                <h4>Total Amount:</h4>
+                <div id="cart-total" class="total-amount">$0.00</div>
+            </div>
+        </div>
+
+        <!-- Section for downloadable document. -->
+        <div class="document-section">
+            <h2 style="text-align: center; color: #444444; margin-bottom: 20px;">Important Documents</h2>
+            <p>You can download your travel itinerary and booking confirmation here:</p>
+            <a href="#" class="download-button">
+                Download Travel Document (HTML)
+            </a>
+        </div>
+    </div>
+
+</body>
+</html>

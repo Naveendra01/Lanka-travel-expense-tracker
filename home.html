@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+ 
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lanka Travel</title> <!-- Simple title for our home page -->
+  <!-- We'll use a simple CSS file for styling -->
+  <link rel="stylesheet" href="home.css">
+  <!-- We'll remove Font Awesome for a beginner-friendly approach, as it's an external library -->
+</head>
+ 
+<body>
+  <!-- This is the top part of our page, like a small banner with contact and social media info -->
+  <header>
+    <div class="contact-info">
+      <a href="mailto:info@example.com">Email Us!</a> <!-- Link to send an email -->
+      <a href="tel:+0123456789">Call Us!</a> <!-- Link to call a phone number -->
+    </div>
+    <div class="social-media">
+      <!-- We'll use simple text for social media links instead of icons for simplicity -->
+      <a href="#" class="facebook">Facebook</a>
+      <a href="#" class="twitter">Twitter</a>
+      <a href="#" class="linkedin">LinkedIn</a>
+      <a href="#" class="instagram">Instagram</a>
+      <a href="#" class="youtube">YouTube</a>
+    </div>
+  </header>
+ 
+  <!-- This script changes the background image of the page every few seconds -->
+  <script>
+    const images = ['galle.jpg', 'kandy.jpg', 'nuwaraeliya.jpg', 'trincomalee.jpg', 'katharagama.png']; // List of image files to use as backgrounds
+    let currentIndex = 0; // Start with the first image in our list (index 0)
+ 
+    function changeBackground() {
+      currentIndex = (currentIndex + 1) % images.length; // Go to the next image, or back to the first if at the end of the list
+      document.body.style.backgroundImage = `url('${images[currentIndex]}')`; // Set the new background image for the whole page
+      document.body.style.backgroundSize = 'cover'; // Make sure the image covers the whole background area
+      document.body.style.backgroundPosition = 'center'; // Center the background image
+      document.body.style.backgroundRepeat = 'no-repeat'; // Don't repeat the image, just show it once
+      document.body.style.minHeight = '100vh'; // Make sure the body is at least the height of the screen
+    }
+ 
+    setInterval(changeBackground, 10000); // Call the changeBackground function every 10 seconds (10000 milliseconds)
+  </script>
+ 
+  <!-- This is our main navigation menu at the top of the page -->
+  <nav>
+    <div class="navbar">
+      <ul>
+        <div class="logo">
+          <img src="travel_logo[1].png" alt="Travel Logo" style="height: 60px;"> <!-- Our website logo image -->
+        </div>
+ 
+        <li><a href="#">About Us</a></li> <!-- Link to an "About Us" page (not made yet) -->
+        <!-- <li><a href="#">Tours</a></li> Link to a "Tours" page (not made yet) -->
+        <li>
+          <a href="#">Destinations &#9660;</a> <!-- Link to destinations with a small down arrow emoji -->
+          <ul class="dropdown">
+            <li><a href="destination_detail.html?name=Kandy">Kandy</a></li>
+            <li><a href="destination_detail.html?name=Jaffna">Jaffna</a></li>
+            <li><a href="destination_detail.html?name=Nuwara Eliya">Nuwara Eliya</a></li>
+            <li><a href="destination_detail.html?name=Trincomalee">Trincomalee</a></li>
+          </ul>
+        </li>
+        <li><a href="#">Contact Us</a></li> <!-- Link to a "Contact Us" page (not made yet) -->
+        <li><a href="seller_login.php">Become a Seller</a></li> <!-- Link for sellers to log in -->
+      </ul>
+    </div>
+  </nav>
+  <br>
+ 
+  <!-- This is the search form where users can look for places -->
+  <form id="searchForm">
+    <div class="search-panel" style="text-align: center; margin-left: auto; margin-right: auto;">
+      <table style="margin-left: auto; margin-right: auto;">
+        <tr>
+          <td>
+            <input type="text" id="destination" list="destination-list" placeholder="Where do you want to go?">
+            <datalist id="destination-list">
+              <option value="Kandy"></option>
+              <option value="Sigiriya"></option>
+              <option value="Yala"></option>
+              <option value="Nuwaraeliya"></option>
+              <option value="Trincomalee"></option>
+            </datalist>
+          </td>
+        </tr>
+        <tr>
+          <td><input type="number" id="num-people" placeholder="How many people?"></td>
+        </tr>
+        <tr>
+          <td>
+            <input type="text" id="transport-media" list="transport-media-list" placeholder="How do you want to travel?">
+            <datalist id="transport-media-list">
+              <option value="Bus"></option>
+              <option value="Van"></option>
+              <option value="Tuk Tuk"></option>
+              <option value="Rose bus"></option>
+              <option value="Marcopolo bus"></option>
+            </datalist>
+          </td>
+        </tr>
+        <tr>
+          <td><input type="text" id="from" placeholder="Where are you starting from?"></td>
+        </tr>
+      </table>
+    </div>
+    <br>
+    <button type="button" onclick="handleButtonClick()" class="centered-button">Search Now!</button> <!-- Button to start the search -->
+  </form>
+  
+  <!-- This script handles what happens when the search button is clicked -->
+  <script>
+    function handleButtonClick() {
+      const destinationInput = document.getElementById("destination").value;
+      const numPeopleInput = document.getElementById("num-people").value;
+      const transportMediaInput = document.getElementById("transport-media").value;
+      const fromInput = document.getElementById("from").value;
+  
+      // We save the search information so other pages can use it later
+      localStorage.setItem('searchParams', JSON.stringify({
+          destination: destinationInput,
+          numPeople: numPeopleInput,
+          transportMedia: transportMediaInput,
+          from: fromInput
+      }));
+  
+      // We build a new web address (URL) with the search info and go to the search results page
+      const queryString = `?destination=${encodeURIComponent(destinationInput)}&numPeople=${encodeURIComponent(numPeopleInput)}&transportMedia=${encodeURIComponent(transportMediaInput)}&from=${encodeURIComponent(fromInput)}`;
+      window.location.href = 'ca1_test.html' + queryString; // Go to the search results page
+    }
+  </script>
+
+  <!-- This section shows beautiful places and locations -->
+  <div class="container-fluid py-5">
+    <div class="container pt-5 pb-3">
+      <div class="text-center mb-3 pb-3">
+        <h1>Amazing Places to See in Sri lanka</h1> <!-- Title for this section -->
+      </div>
+      
+      <div class="row">
+        <!-- Each destination item -->
+        <div class="destination-item">
+          <img src="kandy.jpg" alt="Kandy"> <!-- Picture of Kandy -->
+          <a class="destination-overlay" href="sceneries.html?name=Kandy">
+            <h5>Kandy</h5> <!-- Name of the destination -->
+          </a>
+        </div>
+
+        <div class="destination-item">
+          <img src="galle.jpg" alt="Galle">
+          <a class="destination-overlay" href="sceneries.html?name=Galle">
+            <h5>Galle</h5>
+          </a>
+        </div>
+
+        <div class="destination-item">
+          <img src="nuwaraeliya.jpg" alt="nuwara eliya">
+          <a class="destination-overlay" href="sceneries.html?name=nuwara eliya">
+            <h5>Nuwara Eliya</h5>
+          </a>
+        </div>
+
+        <div class="destination-item">
+          <img src="trincomalee.jpg" alt="Trincomalee">
+          <a class="destination-overlay" href="sceneries.html?name=Trincomalee">
+            <h5>Trincomalee</h5>
+          </a>
+        </div>
+
+        <div class="destination-item">
+          <img src="katharagama.png" alt="hambanthota">
+          <a class="destination-overlay" href="sceneries.html?name=hambanthota">
+            <h5>Hambanthota</h5>
+          </a>
+        </div>
+
+        <div class="destination-item">
+          <img src="placeholder.jpg" alt="Jaffna">
+          <a class="destination-overlay" href="sceneries.html?name=Jaffna">
+            <h5>Jaffna</h5>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+    <!-- <div class="container-fluid py-5">
+      <div class="container pt-5 pb-3">
+        <div class="text-center mb-3 pb-3">
+          <h1>Great Tour Packages</h1>
+        </div>
+  
+        <div class="row">
+          <div class="package-item">
+            <img src="sigiriya 2-standard-scale-4_00x.jpeg" alt="Sigiriya">
+            <div class="p-4">
+              <div class="package-info">
+                <small>&#128205; Sigiriya</small>
+                <small>&#128197; 3 days</small>
+                <small>&#128100; 2 Person</small>
+              </div>
+              <h5><a href="">Explore amazing places in Sri Lanka with us!</a></h5>
+              <div class="package-pricing">
+                <h5></h5>
+              </div>
+            </div>
+          </div>
+  
+          <div class="package-item">
+            <img src="katharagama 2-standard-scale-4_00x.jpg" alt="Katharagama">
+            <div class="p-4">
+              <div class="package-info">
+                <small>&#128205; Katharagama</small>
+                <small>&#128197; 3 days</small>
+                <small>&#128100; 2 Person</small>
+              </div>
+              <h5><a href="">Explore amazing places in Sri Lanka with us!</a></h5>
+              <div class="package-pricing">
+                <h5></h5>
+              </div>
+            </div>
+          </div>
+  
+          <div class="package-item">
+            <img src="nuwaraeliya 2-standard-scale-4_00x.jpeg" alt="Nuwara Eliya">
+            <div class="p-4">
+              <div class="package-info">
+                <small>&#128205; Nuwara Eliya</small>
+                <small>&#128197; 3 days</small>
+                <small>&#128100; 2 Person</small>
+              </div>
+              <h5><a href="">Explore amazing places in Sri Lanka with us!</a></h5>
+              <div class="package-pricing">
+                <h5></h5>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  -->
+
+  <!-- This is the bottom part of our page (footer) -->
+  <footer>
+    <div class="container">
+      <div class="row">
+        <!-- Footer Column 1: About Us -->
+        <div>
+          <h4>About Us</h4>
+          <p>We help you find the best travel experiences in beautiful Sri Lanka!</p>
+        </div>
+
+        <!-- Footer Column 2: Quick Links -->
+        <div>
+          <h4>Quick Links</h4>
+          <ul>
+            <li><a href="home.html">Home Page</a></li>
+            <li><a href="hotels.php">Hotels Page</a></li>
+            <li><a href="#">Tours Page</a></li>
+            <li><a href="#">Destinations Page</a></li>
+          </ul>
+        </div>
+
+        <!-- Footer Column 3: Contact Info -->
+        <div>
+          <h4>Contact Info</h4>
+          <p>Email: info@example.com</p>
+          <p>Phone: +0123456789</p>
+        </div>
+
+        <!-- Footer Column 4: Follow Us -->
+        <div>
+          <h4>Follow Us</h4>
+          <!-- Simple text for social media links -->
+          <a href="#">Facebook</a><br>
+          <a href="#">Twitter</a><br>
+          <a href="#">Instagram</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+</body>
+ 
+</html>

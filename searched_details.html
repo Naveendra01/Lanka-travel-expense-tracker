@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Details</title>
+    <style>
+        /* Basic styles for the whole page. */
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+            color: #333333;
+        }
+        /* Main box for all the content. */
+        .container {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: #ffffff;
+            box-shadow: 0px 0px 10px rgba(0,0,0,0.1);
+            border-radius: 8px;
+        }
+        h1 {
+            text-align: center;
+            color: #333333;
+            margin-bottom: 20px;
+        }
+        .image-gallery {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin: 20px auto;
+        }
+        .image-gallery img {
+            max-width: 100%;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 8px;
+            flex: 1 1 calc(33% - 20px);
+            box-shadow: 0px 4px 8px rgba(0,0,0,0.1);
+        }
+        @media (max-width: 768px) {
+            .image-gallery img {
+                flex: 1 1 calc(50% - 10px);
+            }
+        }
+        @media (max-width: 480px) {
+            .image-gallery img {
+                flex: 1 1 100%;
+            }
+        }
+        .detail-section {
+            margin-bottom: 15px;
+        }
+        .detail-section label {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 5px;
+            color: #555555;
+        }
+        .detail-section p {
+            margin: 0;
+            padding-left: 10px;
+        }
+        .back-button {
+            display: block;
+            text-align: center;
+            margin-top: 30px;
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+        .back-button:hover {
+            background-color: #0056b3;
+        }
+        #loading-message {
+            text-align: center;
+            font-size: 1.2em;
+            color: #666666;
+            margin-top: 50px;
+        }
+        /* Styling for the cart sidebar. */
+        .cart-sidebar {
+            position: fixed;
+            top: 70px;
+            right: 20px;
+            background: white;
+            padding: 20px;
+            box-shadow: 0px 2px 5px rgba(0,0,0,0.2);
+            display: none;
+            z-index: 999;
+            width: 300px;
+            border-radius: 8px;
+        }
+
+        /* Heading styling within the cart sidebar. */
+        .cart-sidebar h3 {
+            margin: 0 0 15px 0;
+            color: #333333;
+            font-size: 1.2em;
+        }
+
+        /* Styling for individual cart items within the sidebar. */
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #eeeeee;
+            margin-bottom: 5px;
+        }
+
+        /* Details within a cart item. */
+        .cart-item-details {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        /* Styling for the name/title of the item in cart details. */
+        .cart-item-details span:first-child {
+            font-weight: bold;
+            color: #333333;
+        }
+
+        /* Styling for the price/type of the item in cart details. */
+        .cart-item-details span:last-child {
+            color: #666666;
+            font-size: 0.9em;
+        }
+
+        /* Styling for the total amount in the cart. */
+        #cart-total {
+            margin: 15px 0;
+            padding: 10px 0;
+            border-top: 2px solid #eeeeee;
+            font-weight: bold;
+            color: #28a745;
+        }
+
+        /* Styling for the cart icon. */
+        .cart-icon {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            cursor: pointer;
+            background: white;
+            padding: 10px 15px;
+            border-radius: 25px;
+            box-shadow: 0px 2px 5px rgba(0,0,0,0.2);
+            transition: transform 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* Hover effect for the cart icon. */
+        .cart-icon:hover {
+            transform: scale(1.05);
+        }
+
+        /* Styling for the cart item count badge. */
+        #cart-count {
+            background: #28a745;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 50%;
+            font-size: 0.8em;
+            margin-left: 5px;
+        }
+
+        /* Styling for the remove item button. */
+        .remove-item {
+            background: none;
+            border: none;
+            color: #dc3545;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 0 5px;
+            transition: transform 0.2s;
+        }
+
+        /* Hover effect for the remove item button. */
+        .remove-item:hover {
+            transform: scale(1.1);
+        }
+
+        /* Styling for the "Clear Cart" button. */
+        button[onclick="clearCart()"] {
+            width: 100%;
+            padding: 8px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background-color 0.2s;
+        }
+
+        /* Hover effect for the "Clear Cart" button. */
+        button[onclick="clearCart()"]:hover {
+            background: #c82333;
+        }
+
+        /* Class to show the cart sidebar with animation. */
+        .cart-sidebar.active {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        /* Styling for the "Add to Cart" button. */
+        .add-to-cart-btn {
+            width: 100%;
+            padding: 8px 15px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.3s ease;
+        }
+
+        /* Hover effect for the "Add to Cart" button. */
+        .add-to-cart-btn:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+
+        /* Styling for the cart icon itself (the emoji). */
+        .cart-icon {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* Pseudo-element to add a shopping cart emoji before the text. */
+        .cart-icon::before {
+            content: '🛒';
+            font-size: 1.2em;
+        }
+
+        /* Re-defining slideIn animation for clarity, though already defined above. */
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Styling for individual cart items (re-defined for more specific styling). */
+        .cart-item {
+            background: #f8f9fa;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            transition: all 0.3s ease;
+        }
+
+        /* Hover effect for individual cart items. */
+        .cart-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        /* Styling for the badge (cart count). */
+        .badge {
+            background: #dc3545;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+
+        /* Styling for the "Proceed to Checkout" button. */
+        .checkout-btn {
+            width: 100%;
+            padding: 8px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.3s ease;
+        }
+
+        /* Hover effect for the "Proceed to Checkout" button. */
+        .checkout-btn:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+
+        /* Adjust margin for the "Clear Cart" button. */
+        button[onclick="clearCart()"] {
+            margin-bottom: 5px;
+        }
+    </style>
+    <style>
+        /* Responsive adjustments for smaller screens. */
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                padding: 15px;
+                max-width: 95%;
+            }
+
+            h1 {
+                font-size: 1.8em;
+                margin-bottom: 15px;
+            }
+
+            nav a {
+                display: block;
+                margin: 5px 0;
+            }
+
+            .back-button,
+            .add-to-cart-btn,
+            .checkout-btn,
+            button[onclick="clearCart()"] {
+                width: 100%;
+                margin-left: 0;
+                margin-right: 0;
+            }
+
+            .detail-section label {
+                font-size: 0.95em;
+            }
+
+            .detail-section p {
+                font-size: 0.9em;
+            }
+
+            /* Adjust cart icon for tablets. */
+            .cart-icon {
+                top: 10px;
+                right: 10px;
+                padding: 6px 10px;
+            }
+
+            /* Adjust cart sidebar for tablets. */
+            .cart-sidebar {
+                top: 50px;
+                right: 10px;
+                width: 250px;
+                padding: 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.5em;
+            }
+            .image-gallery img {
+                height: 150px;
+            }
+
+            /* Adjust cart icon for phones. */
+            .cart-icon {
+                position: static;
+                width: 100%;
+                right: 0;
+                top: 0;
+                border-radius: 0;
+                box-shadow: none;
+                padding: 10px;
+                justify-content: center;
+                margin-bottom: 10px;
+            }
+
+            /* Adjust cart sidebar for phones. */
+            .cart-sidebar {
+                position: fixed;
+                top: 0;
+                right: 0;
+                width: 100%;
+                height: 100%;
+                border-radius: 0;
+                padding-top: 60px;
+                box-shadow: none;
+                overflow-y: auto;
+            }
+
+            .cart-sidebar h3 {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav style="background-color: #333333; padding: 10px; text-align: center;">
+        <a href="home.html" style="color: white; text-decoration: none; margin: 0 15px;">Home Page</a>
+        <a href="hotels.php" style="color: white; text-decoration: none; margin: 0 15px;">Hotels Page</a>
+        <a href="#" style="color: white; text-decoration: none; margin: 0 15px;">About Us</a>
+        <a href="#" style="color: white; text-decoration: none; margin: 0 15px;">Contact Us</a>
+    </nav>
+
+    <!-- Cart icon to open the cart sidebar. -->
+    <div class="cart-icon" onclick="toggleCart()">
+        <span>My Cart</span>
+        <span id="cart-count" class="badge">0</span>
+    </div>
+
+    <!-- Shopping cart sidebar, hidden by default. -->
+    <div id="cart-sidebar" class="cart-sidebar">
+        <h3>My Shopping Cart</h3>
+        <div id="cart-items"></div>
+        <div id="cart-total">Total: $0.00</div>
+        <button onclick="clearCart()">Clear My Cart</button>
+        <button onclick="checkout()" class="checkout-btn">Proceed to Checkout</button>
+    </div>
+
+    <div class="container">
+        <h1 id="detail-title">Loading Details...</h1>
+        <div id="loading-message">Fetching details... please wait!</div>
+        <div id="detail-content" style="display: none;">
+            <div id="image-gallery" class="image-gallery">
+                <!-- Images will be added here by JavaScript. -->
+            </div>
+            <div class="detail-section">
+                <label>Business Name:</label>
+                <p id="business-name"></p>
+            </div>
+            <div class="detail-section">
+                <label>Business Type:</label>
+                <p id="business-type"></p>
+            </div>
+            <div class="detail-section">
+                <label>Location:</label>
+                <p id="location"></p>
+            </div>
+            <div class="detail-section" id="price-section">
+                <label id="price-label"></label>
+                <p id="price-value"></p>
+            </div>
+            <div class="detail-section" id="rooms-section" style="display: none;">
+                <label>Number of Rooms:</label>
+                <p id="num-rooms"></p>
+            </div>
+            <div class="detail-section">
+                <label>Contact No:</label>
+                <p id="contact-no"></p>
+            </div>
+            <div class="detail-section">
+                <label>Email:</label>
+                <p id="email"></p>
+            </div>
+            <button id="add-to-cart-detail-btn" class="add-to-cart-btn" style="display: none;">Add to Cart</button>
+        </div>
+        <a href="javascript:history.back()" class="back-button">Go Back to Previous Page</a>
+    </div>
+
+    <script>
+        // This runs when the page is fully ready.
+        document.addEventListener('DOMContentLoaded', () => {
+            // Get the item ID and type from the web address.
+            const urlParameters = new URLSearchParams(window.location.search);
+            const itemId = urlParameters.get('id');
+            const itemType = urlParameters.get('type');
+
+            // Get parts of the page where we will show information.
+            const pageDetailTitle = document.getElementById('detail-title');
+            const loadingMessageElement = document.getElementById('loading-message');
+            const detailContentArea = document.getElementById('detail-content');
+            const businessNameParagraph = document.getElementById('business-name');
+            const businessTypeParagraph = document.getElementById('business-type');
+            const locationParagraph = document.getElementById('location');
+            const priceSectionDiv = document.getElementById('price-section');
+            const priceLabelElement = document.getElementById('price-label');
+            const priceValueParagraph = document.getElementById('price-value');
+            const roomsSectionDiv = document.getElementById('rooms-section');
+            const numRoomsParagraph = document.getElementById('num-rooms');
+            const contactNoParagraph = document.getElementById('contact-no');
+            const emailParagraph = document.getElementById('email');
+            const addToCartButton = document.getElementById('add-to-cart-detail-btn');
+
+            // If we don't have an ID or type, show an error.
+            if (!itemId || !itemType) {
+                pageDetailTitle.textContent = "Error: Missing Information";
+                loadingMessageElement.textContent = "Please provide both an 'id' and 'type' in the web address.";
+                return;
+            }
+
+            // This function gets item details from the server and shows them on the page.
+            const fetchItemDetails = async () => {
+                try {
+                    // Ask the server for item details.
+                    const response = await fetch(`fetch_card_details.php?id=${encodeURIComponent(itemId)}&type=${encodeURIComponent(itemType)}`);
+                    const result = await response.json();
+
+                    // If we got data, show it.
+                    if (result.success && result.data) {
+                        const itemData = result.data;
+                        pageDetailTitle.textContent = itemData.businessName || 'Item Details';
+
+                        // Show all images for the item.
+                        const imageGalleryDiv = document.getElementById('image-gallery');
+                        imageGalleryDiv.innerHTML = '';
+                        const imagesArray = (itemData.image || '').split(',').map(img => img.trim()).filter(img => img !== '');
+
+                        if (imagesArray.length > 0) {
+                            imagesArray.forEach(imageSource => {
+                                const imgElement = document.createElement('img');
+                                imgElement.src = imageSource;
+                                imgElement.alt = itemData.businessName || 'Item Image';
+                                imageGalleryDiv.appendChild(imgElement);
+                            });
+                        } else {
+                            // If no images, show a placeholder.
+                            const imgElement = document.createElement('img');
+                            imgElement.src = 'https://via.placeholder.com/400x300?text=No+Image+Available';
+                            imgElement.alt = 'No Image';
+                            imageGalleryDiv.appendChild(imgElement);
+                        }
+
+                        // Fill in the business details.
+                        businessNameParagraph.textContent = itemData.businessName || 'Not Available';
+                        businessTypeParagraph.textContent = itemData.businessType || 'Not Available';
+                        locationParagraph.textContent = itemData.location || 'Not Available';
+                        contactNoParagraph.textContent = itemData.contact_no || 'Not Available';
+                        emailParagraph.textContent = itemData.email || 'Not Available';
+
+                        // Show price and rooms based on item type.
+                        if (itemData.businessType === 'hotel') {
+                            priceLabelElement.textContent = 'Price Per Night:';
+                            priceValueParagraph.textContent = itemData.pricePerNight ? `$${parseFloat(itemData.pricePerNight).toFixed(2)}` : 'Not Available';
+                            roomsSectionDiv.style.display = 'block';
+                            numRoomsParagraph.textContent = itemData.numRooms || 'Not Available';
+                        } else if (itemData.businessType === 'restaurant') {
+                            priceLabelElement.textContent = 'Price Per Person:';
+                            priceValueParagraph.textContent = itemData.pricePerPax ? `$${parseFloat(itemData.pricePerPax).toFixed(2)}` : 'Not Available';
+                            roomsSectionDiv.style.display = 'none';
+                        } else if (itemData.businessType === 'vehicle') {
+                            priceLabelElement.textContent = 'Price Per Kilometer:';
+                            priceValueParagraph.textContent = itemData.price_for_kilometer ? `$${parseFloat(itemData.price_for_kilometer).toFixed(2)}` : 'Not Available';
+                            roomsSectionDiv.style.display = 'none';
+                        } else {
+                            priceSectionDiv.style.display = 'none';
+                            roomsSectionDiv.style.display = 'none';
+                        }
+
+                        // Hide loading message and show content.
+                        loadingMessageElement.style.display = 'none';
+                        detailContentArea.style.display = 'block';
+
+                        // Show "Add to Cart" button and set what it does.
+                        addToCartButton.style.display = 'block';
+                        let itemPrice = 0;
+                        let itemPriceDisplay = '';
+
+                        switch(itemType) {
+                            case 'hotel':
+                                itemPrice = parseFloat(itemData.pricePerNight || 0);
+                                itemPriceDisplay = `$${itemPrice.toFixed(2)} per night`;
+                                break;
+                            case 'restaurant':
+                                itemPrice = parseFloat(itemData.pricePerPax || 0);
+                                itemPriceDisplay = `$${itemPrice.toFixed(2)} per person`;
+                                break;
+                            case 'vehicle':
+                                itemPrice = parseFloat(itemData.price_for_kilometer || 0);
+                                itemPriceDisplay = `$${itemPrice.toFixed(2)} per kilometer`;
+                                break;
+                        }
+
+                        addToCartButton.onclick = () => {
+                            addToCart(itemData.ID, itemType, itemData.businessName, itemPrice, itemPriceDisplay, itemData.username || '');
+                        };
+
+                    } else {
+                        // If no data, show an error message.
+                        pageDetailTitle.textContent = "Details Not Found";
+                        loadingMessageElement.textContent = result.message || "Could not fetch details for this item.";
+                        detailContentArea.style.display = 'none';
+                        addToCartButton.style.display = 'none';
+                    }
+                } catch (error) {
+                    // If something went wrong, show an error.
+                    console.error('Error fetching card details:', error);
+                    pageDetailTitle.textContent = "Error";
+                    loadingMessageElement.textContent = "An error occurred while fetching details. Check your internet.";
+                    detailContentArea.style.display = 'none';
+                }
+            };
+
+            // Start fetching details when the page loads.
+            fetchItemDetails();
+        });
+
+        // This function shows a small message at the bottom-right.
+        function showNotification(message) {
+            const notificationElement = document.createElement('div');
+            notificationElement.className = 'notification';
+            notificationElement.textContent = message;
+            document.body.appendChild(notificationElement);
+            setTimeout(() => {
+                notificationElement.remove();
+            }, 3000);
+        }
+
+        // Add styling for the notification.
+        const notificationStyle = document.createElement('style');
+        notificationStyle.textContent = `
+            .notification {
+                position: fixed;
+                bottom: 20px;
+                right: 20px;
+                background: #28a745;
+                color: white;
+                padding: 10px 20px;
+                border-radius: 5px;
+                animation: slideIn 0.3s ease-out;
+                z-index: 1000;
+            }
+            @keyframes slideIn {
+                from {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+            .add-to-cart-btn {
+                width: 100%;
+                padding: 10px 15px;
+                background: #28a745;
+                color: white;
+                border: none;
+                border-radius: 5px;
+                cursor: pointer;
+                margin-top: 20px;
+                font-size: 1.1em;
+                transition: background-color 0.3s ease;
+            }
+            .add-to-cart-btn:hover {
+                background-color: #218838;
+            }
+        `;
+        document.head.appendChild(notificationStyle);
+
+        // This function adds an item to the shopping cart.
+        function addToCart(itemId, itemType, businessName, price, priceDisplay, sellerUsername) {
+            let currentCart = JSON.parse(localStorage.getItem('cart')) || [];
+            const newItemInCart = {
+                id: itemId,
+                type: itemType,
+                name: businessName,
+                price: price,
+                priceDisplay: priceDisplay,
+                sellerUsername: sellerUsername
+            };
+            currentCart.push(newItemInCart);
+            localStorage.setItem('cart', JSON.stringify(currentCart));
+            console.log('Cart after adding item:', currentCart);
+            showNotification('Item added to cart successfully!');
+            updateCartDisplay();
+        }
+
+        // This function updates what you see in the shopping cart.
+        function updateCartDisplay() {
+            const cartItemsContainer = document.getElementById('cart-items');
+            const cartTotalElement = document.getElementById('cart-total');
+            const cartCountElement = document.getElementById('cart-count');
+            
+            const currentCart = JSON.parse(localStorage.getItem('cart')) || [];
+            cartCountElement.textContent = currentCart.length;
+            cartItemsContainer.innerHTML = '';
+            
+            let totalAmount = 0;
+            
+            currentCart.forEach((item, index) => {
+                const itemDisplayElement = document.createElement('div');
+                itemDisplayElement.className = 'cart-item';
+                itemDisplayElement.innerHTML = `
+                    <div class="cart-item-details">
+                        <span>${item.name}</span>
+                        <span>${item.priceDisplay}</span>
+                    </div>
+                    <button onclick="removeFromCart(${index})" class="remove-item">×</button>
+                `;
+                cartItemsContainer.appendChild(itemDisplayElement);
+                totalAmount += parseFloat(item.price);
+            });
+            
+            cartTotalElement.textContent = `Total: $${totalAmount.toFixed(2)}`;
+        }
+
+        // This function removes an item from the shopping cart.
+        function removeFromCart(index) {
+            let currentCart = JSON.parse(localStorage.getItem('cart')) || [];
+            currentCart.splice(index, 1);
+            localStorage.setItem('cart', JSON.stringify(currentCart));
+            updateCartDisplay();
+            showNotification('Item removed from cart.');
+        }
+
+        // This function clears all items from the shopping cart.
+        function clearCart() {
+            localStorage.removeItem('cart');
+            updateCartDisplay();
+            showNotification('Cart cleared.');
+        }
+
+        // This function makes the cart sidebar appear or disappear.
+        function toggleCart() {
+            const cartSidebarElement = document.getElementById('cart-sidebar');
+            cartSidebarElement.classList.toggle('active');
+        }
+
+        // This function takes you to the checkout page.
+        function checkout() {
+            const currentCart = JSON.parse(localStorage.getItem('cart')) || [];
+            if (currentCart.length === 0) {
+                showNotification('Your cart is empty! Please add some items before checking out.');
+                return;
+            }
+            window.location.href = 'checkout.html';
+        }
+
+        // Update cart display when the page loads.
+        document.addEventListener('DOMContentLoaded', updateCartDisplay);
+    </script>
+</body>
+</html>

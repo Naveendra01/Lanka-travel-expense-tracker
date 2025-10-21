@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Destination Info</title>
+    <style>
+        /* Basic styles for the whole page. */
+        body {
+            font-family: sans-serif;
+            line-height: 1.5;
+            margin: 0;
+            padding: 0;
+            background-color: #f8f8f8;
+            color: #333333;
+        }
+        /* Main box for all the content on the page. */
+        .container {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: #ffffff;
+            box-shadow: 0px 2px 8px rgba(0,0,0,0.1);
+            border-radius: 10px;
+        }
+        /* Big title at the top of the page. */
+        h1 {
+            text-align: center;
+            color: #444444;
+            margin-bottom: 25px;
+        }
+        /* Picture of the destination. */
+        .destination-image {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            margin: 20px auto;
+            border-radius: 8px;
+            box-shadow: 0px 2px 5px rgba(0,0,0,0.1);
+        }
+        /* Description text for the destination. */
+        .destination-description {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 1.1em;
+            color: #555555;
+        }
+        /* The "Back to Home" button. */
+        .back-button {
+            display: block;
+            text-align: center;
+            margin-top: 30px;
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: background-color 0.2s ease;
+        }
+        /* What happens when you put your mouse over the "Back" button. */
+        .back-button:hover {
+            background-color: #0056b3;
+        }
+        /* Section for showing hotel cards. */
+        .hotel-cards-container {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #eeeeee;
+        }
+        /* Title for the hotel section. */
+        .hotel-cards-container h2 {
+            text-align: center;
+            color: #444444;
+            margin-bottom: 20px;
+        }
+        /* Row for arranging hotel cards. */
+        .row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+        }
+        /* Each hotel card. */
+        .hotel-card {
+            flex: 1 1 calc(33% - 20px);
+            max-width: calc(33% - 20px);
+            margin-bottom: 20px;
+            background-color: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0px 2px 5px rgba(0,0,0,0.1);
+            overflow: hidden;
+            transition: transform 0.2s ease;
+        }
+        /* What happens when you put your mouse over a hotel card. */
+        .hotel-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0px 4px 10px rgba(0,0,0,0.15);
+        }
+        /* Image in the hotel card. */
+        .hotel-card img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-top-left-radius: 10px;
+            border-top-right-radius: 10px;
+        }
+        /* Body of the hotel card. */
+        .hotel-card .card-body {
+            padding: 15px;
+        }
+        /* Title in the hotel card. */
+        .hotel-card .card-title {
+            font-size: 1.1em;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #333333;
+        }
+        /* Text in the hotel card. */
+        .hotel-card .card-text {
+            font-size: 0.9em;
+            color: #666666;
+            margin-bottom: 5px;
+        }
+        /* Price tag in the hotel card. */
+        .price-tag {
+            color: #28a745;
+            font-weight: bold;
+            margin-top: 10px;
+            display: block;
+        }
+        /* Contact info in the hotel card. */
+        .contact-info {
+            font-size: 0.85em;
+            color: #777777;
+            margin-top: 10px;
+        }
+        /* View Details button in the hotel card. */
+        .hotel-card .btn-primary {
+            display: block;
+            width: 100%;
+            padding: 8px 12px;
+            background-color: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-top: 15px;
+            text-align: center;
+            transition: background-color 0.2s ease;
+        }
+        .hotel-card .btn-primary:hover {
+            background-color: #0056b3;
+        }
+        /* For tablets, show 2 cards per row. */
+        @media (max-width: 768px) {
+            .hotel-card {
+                flex: 1 1 calc(50% - 20px);
+                max-width: calc(50% - 20px);
+            }
+        }
+        /* For phones, show 1 card per row. */
+        @media (max-width: 480px) {
+            .hotel-card {
+                flex: 1 1 100%;
+                max-width: 100%;
+            }
+        }
+        /* Navigation bar at the top of the page. */
+        nav {
+            background-color: #444444;
+            padding: 10px;
+            text-align: center;
+        }
+        /* Links in the navigation bar. */
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin: 0 12px;
+            font-weight: bold;
+        }
+        /* What happens when you put your mouse over nav links. */
+        nav a:hover {
+            color: #007bff;
+        }
+    </style>
+    <style>
+        /* Responsive adjustments for smaller screens. */
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                padding: 15px;
+                max-width: 95%;
+            }
+
+            h1 {
+                font-size: 1.8em;
+                margin-bottom: 15px;
+            }
+
+            nav a {
+                display: block;
+                margin: 5px 0;
+            }
+
+            .back-button,
+            .hotel-card .btn-primary {
+                width: 100%;
+                margin-left: 0;
+                margin-right: 0;
+            }
+
+            .destination-description {
+                font-size: 1em;
+            }
+
+            .hotel-cards-container h2 {
+                font-size: 1.5em;
+            }
+        }
+
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.5em;
+            }
+            .destination-image {
+                height: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+<!-- This is our navigation bar at the top of the page. -->
+<nav>
+    <a href="home.html">Home Page</a>
+    <a href="hotels.php">Hotels Page</a>
+    <a href="#">About Us</a>
+    <a href="#">Contact Us</a>
+</nav>
+ 
+    <!-- This is the main box for showing destination details. -->
+    <div class="container">
+        <h1 id="destination-title">Destination Details</h1>
+        <div class="destination-description">
+            <p id="destination-description-text"></p>
+        </div>
+        <a href="home.html" class="back-button">Back to Home Page</a>
+    </div>
+
+    <!-- This section shows available hotels for the destination. -->
+    <div class="hotel-cards-container container">
+        <h2 class="text-center">Hotels and Restaurants in this Area</h2>
+        <div id="hotel-cards-row" class="row">
+            <!-- Hotel cards will be put here by JavaScript. -->
+        </div>
+    </div>
+
+    <script>
+        // This is a list of places we have information about.
+        const destinations = [
+            { name: "Boossa Beach", description: "A beautiful beach in Galle." },
+            { name: "British Queens House", description: "A historic house in Galle." },
+            { name: "Galle Fort", description: "A historic Dutch fort, great for walking around and exploring." },
+            { name: "Hidden Maritime Museum", description: "A hidden gem of maritime history in Galle." },
+            { name: "Sunset Observing Place", description: "A perfect spot to watch the sunset in Galle." },
+            { name: "Birds Park", description: "A beautiful park with various bird species in Hambanthota." },
+            { name: "Crocodile View Point", description: "A place to observe crocodiles in their natural habitat in Hambanthota." },
+            { name: "Hambantota Botanic Garden", description: "A lush botanic garden in Hambanthota." },
+            { name: "Katharagama", description: "A very important holy place for many people, with a big temple in Hambanthota." },
+            { name: "Yala Park", description: "A famous wildlife sanctuary in Hambanthota." },
+            { name: "Bottomless Well", description: "A mysterious well in Jaffna." },
+            { name: "Jaffna Archaeological Center", description: "A center for archaeological research in Jaffna." },
+            { name: "Jaffna Windmill", description: "A prominent windmill in Jaffna." },
+            { name: "Nallur Kandaswammy Devastham", description: "A significant Hindu temple in Jaffna." },
+            { name: "Skkotai Point", description: "A scenic point in Jaffna." },
+            { name: "Dalada Maligawa", description: "The Temple of the Sacred Tooth Relic in Kandy." },
+            { name: "Getambe Temple", description: "A serene temple in Kandy." },
+            { name: "Giragama Walawwa", description: "A historic manor house in Kandy." },
+            { name: "Kandy View Point", description: "A panoramic view of Kandy city." },
+            { name: "Royal Botanic Garden", description: "A world-renowned botanic garden in Kandy." },
+            { name: "Udawatta Kele Sanctuary", description: "A forest reserve in Kandy." },
+            { name: "Kolapathana Waterfall", description: "A beautiful waterfall in Nuwara Eliya." },
+            { name: "Lover's Leap Waterfall", description: "A picturesque waterfall in Nuwara Eliya." },
+            { name: "Moon Plains", description: "A scenic plain with panoramic views in Nuwara Eliya." },
+            { name: "Single Tree Hill", description: "A hill offering stunning views in Nuwara Eliya." },
+            { name: "The Eagle's View Point", description: "A viewpoint with an eagle's eye perspective in Nuwara Eliya." },
+            { name: "Elephant Point Beach", description: "A tranquil beach in Trincomalee." },
+            { name: "Lovers Leap", description: "A dramatic cliff in Trincomalee." },
+            { name: "Rawana Abyss", description: "A natural wonder in Trincomalee." },
+            { name: "Sampur Lighthouse", description: "A historic lighthouse in Trincomalee." },
+            { name: "Swami Rock Dive Site", description: "A popular dive site in Trincomalee." }
+        ];
+
+        // This code runs when the whole page is ready.
+        document.addEventListener('DOMContentLoaded', () => {
+            // We get the destination name from the web address (URL).
+            const urlParams = new URLSearchParams(window.location.search);
+            let rawLocationFromUrl = urlParams.get('location'); // Get 'location' from URL
+
+            let displayDestinationName = null;
+            let apiLocationName = null;
+
+            if (rawLocationFromUrl) {
+                // For API call, use the raw location from URL
+                apiLocationName = decodeURIComponent(rawLocationFromUrl).toLowerCase().replace(/ beach/g, '');
+
+                // For display and matching with local 'destinations' array, standardize
+                displayDestinationName = decodeURIComponent(rawLocationFromUrl).toLowerCase().replace(/ beach/g, '');
+            }
+
+            // We look for the destination in our list using the display name.
+            const foundDestination = destinations.find(dest => dest.name.toLowerCase().replace(/ beach/g, '') === displayDestinationName);
+
+            // If we find the destination, we show its details.
+            if (foundDestination) {
+                document.getElementById('destination-title').textContent = `Hotels and Restaurants in ${foundDestination.name}`;
+                document.getElementById('destination-description-text').textContent = foundDestination.description;
+            } else {
+                // If we don't find it, we show a "Not Found" message.
+                document.getElementById('destination-title').textContent = "Destination Not Found";
+                document.getElementById('destination-description-text').textContent = "Sorry, we couldn't find information for this place. Please try another destination.";
+            }
+
+            // This function gets hotel details from our server based on the location.
+            const fetchHotelDetails = async (location) => {
+                const hotelCardsRow = document.getElementById('hotel-cards-row');
+                hotelCardsRow.innerHTML = 'Loading hotels and restaurants... please wait!';
+
+                try {
+                    // We ask our PHP file for hotel data for this location.
+                    const response = await fetch(`fetch_hotels_by_location.php?location=${encodeURIComponent(location)}`);
+                    const result = await response.json();
+
+                    // If we found hotels and there is data.
+                    if (result.success && result.data.length > 0) {
+                        hotelCardsRow.innerHTML = '';
+                        result.data.forEach(item => {
+                            // Skip rendering if the business type is 'vehicle'
+                            if (item.businessType === 'vehicle') {
+                                return;
+                            }
+
+                            let imageUrl = '';
+                            let priceInformation = '';
+                            let specificItemDetails = '';
+                            let detailsPageLink = '';
+
+                            // We figure out the picture, price, and other details based on the business type.
+                            let rawImageUrl = '';
+                            if (item.businessType === 'hotel') {
+                                rawImageUrl = item.hotel_image || 'https://via.placeholder.com/300x200?text=No+Hotel+Image';
+                                priceInformation = item.pricePerNight ? `<p class="price-tag">$${parseFloat(item.pricePerNight).toFixed(2)} per night</p>` : '';
+                                specificItemDetails = item.numRooms ? `<p class="card-text">Rooms: ${item.numRooms}</p>` : '';
+                                detailsPageLink = `card_detail.html?id=${item.ID}&type=${item.businessType}`;
+                            } else if (item.businessType === 'restaurant') {
+                                rawImageUrl = item.restaurant_image || 'https://via.placeholder.com/300x200?text=No+Restaurant+Image';
+                                priceInformation = item.pricePerPax ? `<p class="price-tag">$${parseFloat(item.pricePerPax).toFixed(2)} per person</p>` : '';
+                                specificItemDetails = '';
+                                detailsPageLink = `card_detail.html?id=${item.ID}&type=${item.businessType}`;
+                            } else {
+                                rawImageUrl = 'https://via.placeholder.com/300x200?text=No+Image';
+                                detailsPageLink = `card_detail.html?id=${item.ID}&type=${item.businessType}`;
+                            }
+
+                            // If there are many pictures, we just use the first one.
+                            imageUrl = rawImageUrl.split(',')[0].trim();
+
+                            // We make the HTML code for one hotel card.
+                            const cardHtml = `
+                                <div class="hotel-card">
+                                    <img src="${imageUrl}" alt="${item.businessName || 'No Image'}">
+                                    <div class="card-body">
+                                        <h5 class="card-title">${item.businessName || 'Not Available'} (${item.businessType || 'N/A'})</h5>
+                                        <p class="card-text">Location: ${item.hotel_location || item.restaurant_location || 'Not Available'}</p>
+                                        ${priceInformation}
+                                        ${specificItemDetails}
+                                        <p class="contact-info">Phone: ${item.contact_no || 'Not Available'}</p>
+                                        <p class="contact-info">Email: ${item.email || 'Not Available'}</p>
+                                        <a href="${detailsPageLink}" class="btn btn-primary">View Details</a>
+                                    </div>
+                                </div>
+                            `;
+                            // We add the new card to the page.
+                            hotelCardsRow.insertAdjacentHTML('beforeend', cardHtml);
+                        });
+                    } else {
+                        // If no businesses are found, we show a message.
+                        hotelCardsRow.innerHTML = `<div class="col-12"><p style="text-align: center;">${result.message || 'No businesses found for this destination. Please try another location.'}</p></div>`;
+                    }
+                } catch (error) {
+                    // If there's a problem getting data, we show an error message.
+                    console.error('Error getting businesses:', error);
+                    hotelCardsRow.innerHTML = `<div class="col-12"><p style="text-align: center;">Error loading businesses. Please check your internet connection and try again.</p></div>`;
+                }
+            };
+
+            // If we have a destination name, we get the hotel details for it.
+            if (apiLocationName) {
+                fetchHotelDetails(apiLocationName); // Pass the original location to PHP
+            }
+        });
+    </script>
+</body>
+</html>

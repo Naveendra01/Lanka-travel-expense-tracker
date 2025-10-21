@@ -1,0 +1,590 @@
+/* This is a CSS file for our main page. It makes things look nice and simple. */
+
+/* Basic colors and sizes for our website, defined as variables for easy changes */
+:root {
+  --primary-color: #007bff; /* This is a nice blue color */
+  --secondary-color: #6c757d; /* This is a gray color */
+  --text-color: #333333; /* This is a dark gray text color */
+  --light-text: #666666; /* This is a medium gray text color */
+  --white: #ffffff; /* This is a pure white color */
+  --shadow: rgba(0, 0, 0, 0.1); /* This is a soft shadow color */
+  --transition: all 0.2s ease; /* This makes changes smooth over 0.2 seconds */
+}
+
+/* Styles for the whole page */
+body {
+  margin-top: 0px; /* No extra space at the top of the page */
+  margin-right: 0px; /* No extra space at the right of the page */
+  margin-bottom: 0px; /* No extra space at the bottom of the page */
+  margin-left: 0px; /* No extra space at the left of the page */
+  padding-top: 0px; /* No extra space inside the page from the top */
+  padding-right: 0px; /* No extra space inside the page from the right */
+  padding-bottom: 0px; /* No extra space inside the page from the bottom */
+  padding-left: 0px; /* No extra space inside the page from the left */
+  font-family: sans-serif; /* We use a simple font like Arial or Helvetica */
+  background-color: #f0f0f0; /* Light gray background color */
+  line-height: 1.5; /* Makes lines easy to read by adding space between them */
+  color: var(--text-color); /* Dark gray text color from our variables */
+}
+
+/* The top part of the page (header) */
+header {
+  display: flex; /* Arranges items in a row, next to each other */
+  justify-content: space-between; /* Puts space between items, pushing them to the ends */
+  align-items: center; /* Lines items up nicely in the middle vertically */
+  padding-top: 10px; /* Space inside the header from the top */
+  padding-right: 20px; /* Space inside the header from the right */
+  padding-bottom: 10px; /* Space inside the header from the bottom */
+  padding-left: 20px; /* Space inside the header from the left */
+  background-color: rgba(255, 255, 255, 0.5); /* White background with 50% transparency */
+  box-shadow: 0px 1px 5px var(--shadow); /* A small shadow from our variables */
+}
+
+/* Contact information in the header */
+.contact-info {
+  display: flex; /* Arranges items in a row */
+  align-items: center; /* Lines items up nicely */
+  gap: 15px; /* Space between contact items */
+}
+
+/* Links for contact info */
+.contact-info a {
+  color: var(--text-color); /* Dark gray text from our variables */
+  text-decoration: none; /* No underline */
+  transition: var(--transition); /* Smooth changes from our variables */
+}
+
+/* What happens when you put your mouse over contact links */
+.contact-info a:hover {
+  color: var(--primary-color); /* Blue text on hover from our variables */
+}
+
+/* Social media icons in the header */
+.social-media {
+  display: flex; /* Arranges icons in a row */
+  align-items: center; /* Lines icons up nicely */
+  gap: 15px; /* Space between icons */
+}
+
+/* Social media links */
+.social-media a {
+  color: var(--text-color); /* Dark gray text from our variables */
+  transition: var(--transition); /* Smooth changes from our variables */
+}
+
+/* What happens when you put your mouse over social media icons */
+.social-media a:hover {
+  transform: scale(1.1); /* Makes the icon slightly bigger */
+  color: var(--primary-color); /* Blue icon on hover from our variables */
+}
+
+/* Size of social media icons (if we were using them) */
+.social-media i {
+  font-size: 1.1em; /* Slightly larger font */
+}
+
+/* Our website logo */
+.logo {
+  width: auto; /* Adjusts width automatically */
+  height: 100px; /* Further increased height for a larger logo */
+  display: flex; /* Arranges image in a row */
+  align-items: center; /* Lines image up nicely */
+  position: relative; /* Allow positioning relative to its normal flow */
+  top: -20px; /* Move logo upwards to be "outgoing" */
+  margin-right: 15px; /* Add some space to the right of the logo */
+}
+
+/* The navigation bar (menu) */
+.navbar {
+  background-color: rgba(255, 255, 255, 0.1); /* Very transparent white background */
+  backdrop-filter: blur(5px); /* Subtle blur for glassmorphism effect */
+  position: sticky; /* Stays at the top when you scroll the page */
+  top: 0px; /* Sticks to the very top edge */
+  z-index: 1000; /* Always on top of other things */
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1); /* Refined shadow */
+  border-bottom: 1px solid rgba(255, 255, 255, 0.3); /* Subtle bottom border */
+  padding-top: 20px; /* Add padding to the top of the navbar */
+  padding-bottom: 20px; /* Add padding to the bottom of the navbar */
+}
+
+/* The list of menu items */
+.navbar ul {
+  list-style: none; /* No bullet points for list items */
+  margin: 0; /* Remove default margins */
+  padding: 0; /* Remove default padding */
+  display: flex; /* Arranges menu items in a row */
+  justify-content: flex-start; /* Aligns items to the left */
+  align-items: center; /* Lines items up nicely */
+  padding-left: 15px; /* Space from the left edge */
+}
+
+/* Each item in the menu */
+.navbar ul li {
+  position: relative; /* Used for dropdown menus to position them correctly */
+}
+
+/* Links in the menu */
+.navbar ul li a {
+  display: block; /* Takes its own block space */
+  padding-top: 15px; /* Space inside the link area from the top */
+  padding-right: 20px; /* Space inside the link area from the right */
+  padding-bottom: 15px; /* Space inside the link area from the bottom */
+  padding-left: 20px; /* Space inside the link area from the left */
+  color: var(--white); /* White text from our variables */
+  text-decoration: none; /* No underline */
+  font-size: 1em; /* Normal font size */
+  font-weight: bold; /* Thick text */
+  transition: var(--transition); /* Smooth changes from our variables */
+}
+
+/* What happens when you put your mouse over menu links */
+.navbar ul li a:hover {
+  background-color: rgba(255, 255, 255, 0.2); /* Light background on hover */
+}
+
+/* Dropdown menu (like for "destinations") */
+.navbar ul li ul.dropdown {
+  position: absolute; /* Stays in a specific spot relative to its parent menu item */
+  background: var(--primary-color); /* Blue background from our variables */
+  width: 180px; /* Fixed width */
+  display: none; /* Hidden by default, JavaScript will show it */
+  border-top-left-radius: 0px; /* No rounded top-left corner */
+  border-top-right-radius: 0px; /* No rounded top-right corner */
+  border-bottom-left-radius: 8px; /* Rounded bottom-left corner */
+  border-bottom-right-radius: 8px; /* Rounded bottom-right corner */
+  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2); /* A shadow */
+}
+
+/* Show dropdown when you put your mouse over the menu item */
+.navbar ul li:hover ul.dropdown {
+  display: block; /* Shows the dropdown */
+}
+
+/* Each item in the dropdown menu */
+.navbar ul li ul.dropdown li {
+  display: block; /* Takes its own block space */
+  border-top: 1px solid rgba(255, 255, 255, 0.1); /* Thin line above each item */
+}
+
+/* Search panel (the box where you type your search) */
+.search-panel {
+  background-color: rgba(255, 255, 255, 0.9); /* Slightly see-through white background */
+  margin-top: 30px; /* Space above */
+  margin-right: auto; /* Centered */
+  margin-bottom: 30px; /* Space below */
+  margin-left: auto; /* Centered */
+  padding-top: 20px; /* Space inside */
+  padding-right: 20px; /* Space inside */
+  padding-bottom: 20px; /* Space inside */
+  padding-left: 20px; /* Space inside */
+  max-width: 700px; /* Not too wide */
+  border-radius: 10px; /* Rounded corners */
+  box-shadow: 0px 2px 8px var(--shadow); /* A soft shadow from our variables */
+}
+
+/* Table inside the search panel */
+.search-panel table {
+  width: 100%; /* Full width */
+  border-collapse: separate; /* Separate borders for cells */
+  border-spacing: 10px; /* Space between cells */
+}
+
+/* Table headers in the search panel */
+.search-panel th {
+  background-color: var(--secondary-color); /* Gray background from our variables */
+  padding-top: 10px; /* Space inside */
+  padding-right: 10px; /* Space inside */
+  padding-bottom: 10px; /* Space inside */
+  padding-left: 10px; /* Space inside */
+  border-radius: 8px; /* Rounded corners */
+  color: var(--white); /* White text from our variables */
+}
+
+/* Input fields in the search panel */
+.search-panel input[type="text"],
+.search-panel input[type="number"] {
+  width: 100%; /* Full width */
+  padding-top: 10px; /* Space inside */
+  padding-right: 10px; /* Space inside */
+  padding-bottom: 10px; /* Space inside */
+  padding-left: 10px; /* Space inside */
+  border: 1px solid #cccccc; /* Light gray border */
+  border-radius: 8px; /* Rounded corners */
+  font-size: 1em; /* Normal font size */
+  transition: var(--transition); /* Smooth changes from our variables */
+}
+
+/* What happens when you click or type in search inputs */
+.search-panel input[type="text"]:focus,
+.search-panel input[type="number"]:focus {
+  border-color: var(--primary-color); /* Blue border from our variables */
+  box-shadow: 0px 0px 0px 3px rgba(0, 123, 255, 0.25); /* A light blue glow */
+  outline: none; /* Remove default outline */
+}
+
+/* The big "Search" button */
+.centered-button {
+  margin-top: 20px; /* Space above */
+  margin-right: auto; /* Centered */
+  margin-bottom: 20px; /* Space below */
+  margin-left: auto; /* Centered */
+  display: block; /* Takes its own line */
+  width: 250px; /* Fixed width */
+  height: 50px; /* Fixed height */
+  background-color: var(--primary-color); /* Blue background from our variables */
+  color: var(--white); /* White text from our variables */
+  border: none; /* No border */
+  border-radius: 25px; /* Very rounded corners (pill shape) */
+  font-size: 1.1em; /* Slightly larger font */
+  font-weight: bold; /* Thick text */
+  cursor: pointer; /* Mouse pointer changes to a hand on hover */
+  transition: var(--transition); /* Smooth changes from our variables */
+}
+
+/* What happens when you put your mouse over the "Search" button */
+.centered-button:hover {
+  transform: translateY(-3px); /* Moves it up a little */
+  box-shadow: 0px 8px 15px rgba(0, 0, 0, 0.2); /* Makes the shadow bigger */
+  background-color: #0056b3; /* Darker blue on hover */
+}
+
+/* Main title for sections like "Sceneries and locations" */
+h1 {
+  text-align: center; /* Title in the middle */
+  color: #333333; /* Dark gray text */
+  margin-bottom: 20px; /* Space below the title */
+}
+
+/* Container for destination cards */
+.row {
+  display: grid; /* Arranges cards in a grid */
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); /* Makes columns adjust to screen size, at least 280px wide */
+  gap: 20px; /* Space between cards */
+  padding-top: 20px; /* Space inside the container */
+  padding-right: 20px; /* Space inside the container */
+  padding-bottom: 20px; /* Space inside the container */
+  padding-left: 20px; /* Space inside the container */
+  max-width: 1200px; /* Not too wide */
+  margin-top: 0px; /* Centered */
+  margin-right: auto; /* Centered */
+  margin-bottom: 0px; /* Centered */
+  margin-left: auto; /* Centered */
+}
+
+/* Each destination item card */
+.destination-item {
+  position: relative; /* Used for the overlay to position it correctly */
+  overflow: hidden; /* Hides anything outside the card */
+  border-radius: 10px; /* Rounded corners */
+  box-shadow: 0px 2px 8px var(--shadow); /* A soft shadow from our variables */
+  height: 100%; /* Makes sure cards in a row are the same height */
+  transition: transform 0.2s ease; /* Smooth movement on hover */
+}
+
+/* What happens when you put your mouse over a destination item */
+.destination-item:hover {
+  transform: translateY(-5px); /* Moves it up a little */
+  box-shadow: 0px 5px 15px rgba(0, 0, 0, 0.2); /* Makes the shadow bigger */
+}
+
+/* Image in the destination item */
+.destination-item img {
+  width: 100%; /* Full width */
+  height: 200px; /* Fixed height */
+  object-fit: cover; /* Fills the space nicely without stretching */
+  transition: transform 0.3s ease; /* Smooth zoom on hover */
+}
+
+/* What happens when you put your mouse over the destination image */
+.destination-item:hover img {
+  transform: scale(1.05); /* Zooms in slightly */
+}
+
+/* The dark overlay that appears on hover */
+.destination-overlay {
+  position: absolute; /* Stays on top of the image */
+  inset: 0px; /* Covers the whole image (top, right, bottom, left are all 0) */
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.7)); /* Dark gradient from top to bottom */
+  display: flex; /* Arranges text in a column */
+  flex-direction: column;
+  justify-content: center; /* Centers text vertically */
+  align-items: center; /* Centers text horizontally */
+  color: var(--white); /* White text from our variables */
+  text-decoration: none; /* No underline */
+  opacity: 0; /* Hidden by default */
+  transition: var(--transition); /* Smooth changes from our variables */
+}
+
+/* Show overlay when you put your mouse over the destination item */
+.destination-item:hover .destination-overlay {
+  opacity: 1; /* Becomes visible */
+}
+
+/* Title in the destination overlay */
+.destination-overlay h5 {
+  font-size: 1.3em; /* Bigger font */
+  margin-bottom: 5px; /* Space below */
+  transform: translateY(10px); /* Starts slightly lower */
+  transition: var(--transition); /* Smooth movement from our variables */
+}
+
+/* Text in the destination overlay */
+.destination-overlay span {
+  font-size: 0.9em; /* Smaller font */
+  color: #eeeeee; /* Light gray text */
+  transform: translateY(10px); /* Starts slightly lower */
+  transition: var(--transition); /* Smooth movement from our variables */
+}
+
+/* Animation for overlay text when you hover */
+.destination-item:hover .destination-overlay h5,
+.destination-item:hover .destination-overlay span {
+  transform: translateY(0px); /* Moves to normal spot */
+}
+
+/* Each package item card */
+.package-item {
+  background-color: var(--white); /* White background from our variables */
+  border-radius: 10px; /* Rounded corners */
+  padding-top: 20px; /* Space inside */
+  padding-right: 20px; /* Space inside */
+  padding-bottom: 20px; /* Space inside */
+  padding-left: 20px; /* Space inside */
+  box-shadow: 0px 2px 8px var(--shadow); /* A soft shadow from our variables */
+  transition: var(--transition); /* Smooth changes from our variables */
+  height: 100%; /* Makes sure cards in a row are the same height */
+}
+
+/* What happens when you put your mouse over a package item */
+.package-item:hover {
+  transform: translateY(-5px); /* Moves it up a little */
+  box-shadow: 0px 5px 15px rgba(0, 0, 0, 0.2); /* Makes the shadow bigger */
+}
+
+/* Image in the package item */
+.package-item img {
+  width: 100%; /* Full width */
+  height: 180px; /* Fixed height */
+  object-fit: cover; /* Fills the space nicely */
+  border-radius: 8px; /* Rounded corners */
+  margin-bottom: 15px; /* Space below */
+}
+
+/* Information section in the package item */
+.package-info {
+  display: flex; /* Arranges items in a row */
+  justify-content: space-between; /* Puts space between items */
+  align-items: center; /* Lines items up nicely */
+  margin-bottom: 15px; /* Space below */
+}
+
+/* Small text in package info */
+.package-info small {
+  font-size: 0.9em; /* Smaller font */
+  color: var(--light-text); /* Medium gray text from our variables */
+  display: flex; /* Arranges icon and text in a row */
+  align-items: center; /* Lines them up nicely */
+  gap: 5px; /* Space between icon and text */
+}
+
+/* Pricing section in the package item */
+.package-pricing {
+  border-top: 1px solid #eeeeee; /* Thin line above */
+  padding-top: 15px; /* Space above */
+}
+
+/* Small title in package pricing */
+.package-pricing h6 {
+  font-size: 1em; /* Normal font size */
+  color: var(--light-text); /* Medium gray text from our variables */
+  margin-bottom: 8px; /* Space below */
+}
+
+/* Main price text in package pricing */
+.package-pricing h5 {
+  font-size: 1.3em; /* Bigger font */
+  font-weight: bold; /* Thick text */
+  color: var(--primary-color); /* Blue color from our variables */
+  margin-bottom: 5px; /* Space below */
+}
+
+/* Footer section of the page */
+footer {
+  background-color: var(--primary-color); /* Blue background from our variables */
+  padding-top: 40px; /* Space inside */
+  padding-bottom: 40px; /* Space inside */
+  box-shadow: 0px -5px 20px var(--shadow); /* Shadow above */
+  color: var(--white); /* White text from our variables */
+  margin-top: 40px; /* Space above the footer */
+}
+
+/* Container inside the footer */
+footer .container {
+  max-width: 1000px; /* Not too wide */
+  margin-top: 0px; /* Centered */
+  margin-right: auto; /* Centered */
+  margin-bottom: 0px; /* Centered */
+  margin-left: auto; /* Centered */
+  padding-top: 0px; /* Space inside */
+  padding-right: 20px; /* Space inside */
+  padding-bottom: 0px; /* Space inside */
+  padding-left: 20px; /* Space inside */
+}
+
+/* Grid layout for footer columns */
+footer .row {
+  display: grid; /* Arranges columns in a grid */
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); /* Columns adjust to screen size */
+  gap: 25px; /* Space between columns */
+}
+
+/* Titles in the footer */
+footer h4 {
+  font-size: 1.1em; /* Slightly larger font */
+  font-weight: bold; /* Thick text */
+  color: var(--white); /* White text from our variables */
+  margin-bottom: 15px; /* Space below */
+}
+
+/* Paragraph text in the footer */
+footer p {
+  font-size: 0.9em; /* Smaller font */
+  line-height: 1.6; /* Easy to read lines */
+  color: rgba(255, 255, 255, 0.8); /* Slightly transparent white text */
+  margin-bottom: 15px; /* Space below */
+}
+
+/* Lists in the footer */
+footer ul {
+  list-style: none; /* No bullet points */
+  padding-top: 0px; /* No extra space */
+  padding-right: 0px; /* No extra space */
+  padding-bottom: 0px; /* No extra space */
+  padding-left: 0px; /* No extra space */
+}
+
+/* List items in the footer */
+footer li {
+  margin-bottom: 10px; /* Space below each item */
+}
+
+/* Links in the footer */
+footer a {
+  color: rgba(255, 255, 255, 0.8); /* Slightly transparent white text */
+  text-decoration: none; /* No underline */
+  transition: var(--transition); /* Smooth changes from our variables */
+}
+
+/* What happens when you put your mouse over footer links */
+footer a:hover {
+  color: var(--white); /* Pure white text on hover */
+}
+
+/* Social media icons in the footer (if we were using them) */
+footer .fab {
+  font-size: 1.1em; /* Slightly larger font */
+  margin-right: 10px; /* Space to the right of the icon */
+  transition: var(--transition); /* Smooth changes from our variables */
+}
+
+/* What happens when you put your mouse over footer social media icons */
+footer .fab:hover {
+  transform: scale(1.1); /* Makes the icon slightly bigger */
+}
+
+/* Responsive adjustments for smaller screens (like phones and tablets) */
+@media (max-width: 768px) {
+  /* Header adjustments */
+  header {
+    flex-direction: column; /* Stack items vertically */
+    text-align: center; /* Center text */
+    padding: 10px; /* Adjust padding */
+  }
+
+  .contact-info,
+  .social-media {
+    flex-direction: column; /* Stack contact/social links vertically */
+    gap: 5px; /* Reduce gap */
+    margin-bottom: 10px; /* Add space below */
+  }
+
+  /* Navigation adjustments */
+  .navbar ul {
+    flex-direction: column; /* Menu items stack up vertically */
+    align-items: stretch; /* Items stretch to full width */
+    padding-left: 0; /* Remove left padding */
+  }
+
+  .navbar ul li {
+    width: 100%; /* Full width for menu items */
+    text-align: center; /* Center text */
+  }
+
+  .navbar ul li a {
+    padding: 12px 15px; /* Adjust padding */
+  }
+    
+  /* Mobile dropdown menu */
+  .navbar ul li ul.dropdown {
+    position: static; /* Stays in normal flow, not absolutely positioned */
+    width: 100%; /* Full width */
+    border-radius: 0px; /* No rounded corners */
+    box-shadow: none; /* Remove shadow */
+  }
+
+  /* Search panel styling */
+  .search-panel {
+    padding: 15px; /* Less padding */
+    margin: 20px 10px; /* Adjust margin */
+    max-width: 95%; /* Allow it to take more width */
+  }
+
+  .search-panel table {
+    display: block; /* Make table behave like a block element */
+    width: 100%; /* Full width */
+  }
+
+  .search-panel tr {
+    display: block; /* Make table rows behave like block elements */
+    margin-bottom: 10px; /* Space between rows */
+  }
+
+  .search-panel td {
+    display: block; /* Make table cells behave like block elements */
+    width: 100%; /* Full width */
+    padding: 0; /* Remove padding */
+  }
+
+  .search-panel input[type="text"],
+  .search-panel input[type="number"] {
+    width: calc(100% - 22px); /* Full width minus padding and border */
+    margin-bottom: 10px; /* Space between inputs */
+  }
+    
+  /* Mobile button width */
+  .centered-button {
+    width: 90%; /* Takes up most of the width */
+    margin: 20px auto; /* Center button */
+  }
+
+  /* For destination and package cards, show one per row */
+  .row {
+    grid-template-columns: 1fr; /* One column */
+    padding: 15px; /* Adjust padding */
+    gap: 15px; /* Adjust gap */
+  }
+
+  /* Adjust font sizes for better readability */
+  h1 {
+    font-size: 1.8em;
+  }
+  h5 {
+    font-size: 1.1em;
+  }
+  footer h4 {
+    font-size: 1em;
+  }
+  footer p, footer a {
+    font-size: 0.85em;
+  }
+}

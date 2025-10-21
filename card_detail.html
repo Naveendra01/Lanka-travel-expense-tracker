@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Item Details</title> <!-- A simpler title for our item details page -->
+    <style>
+        /* Basic styles for the whole page */
+        body {
+            font-family: sans-serif; /* Simple font like Arial or Helvetica */
+            line-height: 1.5; /* Makes lines a bit taller for easy reading */
+            margin-top: 0px; /* No extra space at the top of the page */
+            margin-right: 0px; /* No extra space at the right of the page */
+            margin-bottom: 0px; /* No extra space at the bottom of the page */
+            margin-left: 0px; /* No extra space at the left of the page */
+            padding-top: 0px; /* No extra space inside the page from the top */
+            padding-right: 0px; /* No extra space inside the page from the right */
+            padding-bottom: 0px; /* No extra space inside the page from the bottom */
+            padding-left: 0px; /* No extra space inside the page from the left */
+            background-color: #f8f8f8; /* A very light gray background color */
+            color: #333333; /* Dark gray text color for easy reading */
+        }
+        /* Main box for all the content on the page */
+        .container {
+            max-width: 700px; /* The box won't be wider than 700 pixels */
+            margin-top: 20px; /* Space on top of the box */
+            margin-right: auto; /* Centers the box horizontally */
+            margin-bottom: 20px; /* Space on bottom of the box */
+            margin-left: auto; /* Centers the box horizontally */
+            padding-top: 20px; /* Space inside the box from the top */
+            padding-right: 20px; /* Space inside the box from the right */
+            padding-bottom: 20px; /* Space inside the box from the bottom */
+            padding-left: 20px; /* Space inside the box from the left */
+            background-color: #ffffff; /* White background for the box */
+            box-shadow: 0px 2px 8px rgba(0,0,0,0.1); /* A soft shadow to make it pop out */
+            border-radius: 10px; /* Rounded corners for the box */
+        }
+        /* Big title at the top of the page */
+        h1 {
+            text-align: center; /* Puts the title in the middle */
+            color: #444444; /* Darker gray color for the title */
+            margin-bottom: 25px; /* Space below the title */
+        }
+        /* Area for showing pictures of the item */
+        .image-gallery {
+            display: flex; /* Arranges pictures in a row, next to each other */
+            flex-wrap: wrap; /* Pictures go to the next line if there's not enough space */
+            gap: 10px; /* Space between pictures */
+            justify-content: center; /* Centers the pictures horizontally */
+            margin-top: 20px; /* Space above the gallery */
+            margin-right: auto; /* Centers the gallery horizontally */
+            margin-bottom: 20px; /* Space below the gallery */
+            margin-left: auto; /* Centers the gallery horizontally */
+        }
+        /* Each picture in the gallery */
+        .image-gallery img {
+            max-width: 100%; /* Picture won't be bigger than its space */
+            height: 180px; /* Fixed height for all pictures, so they look uniform */
+            object-fit: cover; /* Pictures fill their space nicely without stretching */
+            border-radius: 8px; /* Rounded corners for pictures */
+            box-shadow: 0px 2px 5px rgba(0,0,0,0.1); /* Small shadow for pictures */
+            flex: 1 1 calc(33% - 20px); /* Tries to fit 3 pictures per row, with space */
+        }
+        /* For tablets, show 2 pictures per row */
+        @media (max-width: 768px) {
+            .image-gallery img {
+                flex: 1 1 calc(50% - 10px); /* Now 2 pictures fit in a row on tablets */
+            }
+        }
+        /* For phones, show 1 picture per row */
+        @media (max-width: 480px) {
+            .image-gallery img {
+                flex: 1 1 100%; /* Only 1 picture fits in a row on phones, taking full width */
+            }
+        }
+        /* Each section of details (like "Business Name:") */
+        .detail-section {
+            margin-bottom: 15px; /* Space below each detail section */
+        }
+        /* The label for each detail (like "Business Name:") */
+        .detail-section label {
+            font-weight: bold; /* Makes the text thick and strong */
+            display: block; /* Takes its own line, so the text below starts on a new line */
+            margin-bottom: 5px; /* Space below the label */
+            color: #555555; /* Medium gray color for the label */
+        }
+        /* The actual detail text */
+        .detail-section p {
+            margin-top: 0px; /* No extra space */
+            margin-right: 0px; /* No extra space */
+            margin-bottom: 0px; /* No extra space */
+            margin-left: 0px; /* No extra space */
+            padding-left: 10px; /* A little indent to make it look organized */
+        }
+        /* The "Go Back" button */
+        .back-button {
+            display: block; /* Takes its own line */
+            text-align: center; /* Text in the middle of the button */
+            margin-top: 30px; /* Space above the button */
+            padding-top: 10px; /* Space inside the button from the top */
+            padding-right: 20px; /* Space inside the button from the right */
+            padding-bottom: 10px; /* Space inside the button from the bottom */
+            padding-left: 20px; /* Space inside the button from the left */
+            background-color: #007bff; /* Blue background for the button */
+            color: white; /* White text for the button */
+            text-decoration: none; /* No underline for the text */
+            border-radius: 5px; /* Rounded corners for the button */
+            transition: background-color 0.2s ease; /* Smooth color change when you hover */
+        }
+        /* What happens when you put your mouse over the "Go Back" button */
+        .back-button:hover {
+            background-color: #0056b3; /* Darker blue on hover */
+        }
+        /* Message when loading details */
+        #loading-message {
+            text-align: center; /* Text in the middle */
+            font-size: 1.1em; /* Slightly larger font */
+            color: #666666; /* Gray text */
+            margin-top: 40px; /* Space above the message */
+        }
+        /* Navigation bar at the top of the page */
+        nav {
+            background-color: #444444; /* Dark gray background for the navigation bar */
+            padding-top: 10px; /* Space inside the nav bar from the top */
+            padding-bottom: 10px; /* Space inside the nav bar from the bottom */
+            text-align: center; /* Links in the middle of the nav bar */
+        }
+        /* Links in the navigation bar */
+        nav a {
+            color: white; /* White text for the links */
+            text-decoration: none; /* No underline for the links */
+            margin-right: 12px; /* Space between links */
+            margin-left: 12px; /* Space between links */
+            font-weight: bold; /* Thick text for the links */
+        }
+        /* What happens when you put your mouse over nav links */
+        nav a:hover {
+            color: #007bff; /* Blue text on hover */
+        }
+        /* Add to Cart button styling */
+        .add-to-cart-btn {
+            display: block; /* Takes its own line */
+            width: 100%; /* Full width of its parent */
+            padding-top: 10px; /* Space inside from the top */
+            padding-right: 15px; /* Space inside from the right */
+            padding-bottom: 10px; /* Space inside from the bottom */
+            padding-left: 15px; /* Space inside from the left */
+            background: #28a745; /* Green background for the button */
+            color: white; /* White text */
+            border: none; /* No border */
+            border-radius: 5px; /* Rounded corners */
+            cursor: pointer; /* Mouse pointer changes on hover */
+            margin-top: 20px; /* Space above the button */
+            font-size: 1.1em; /* Slightly larger font */
+            transition: background-color 0.3s ease; /* Smooth color change */
+        }
+        .add-to-cart-btn:hover {
+            background-color: #218838; /* Darker green on hover */
+        }
+        /* Notification message styling (like "Item added!") */
+        .notification {
+            position: fixed; /* Stays in place on the screen */
+            bottom: 20px; /* From the bottom edge */
+            right: 20px; /* From the right edge */
+            background: #28a745; /* Green background for success messages */
+            color: white; /* White text */
+            padding: 10px 20px; /* Space inside the message */
+            border-radius: 5px; /* Rounded corners */
+            animation: slideIn 0.3s ease-out; /* Slides in smoothly */
+            z-index: 1000; /* Always on top */
+        }
+        /* Animation for notification sliding in */
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%); /* Starts off-screen right */
+                opacity: 0; /* Starts invisible */
+            }
+            to {
+                transform: translateX(0); /* Slides into view */
+                opacity: 1; /* Becomes visible */
+            }
+        }
+    </style>
+    <style>
+        /* Responsive adjustments for smaller screens */
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                padding: 15px;
+                max-width: 95%;
+            }
+
+            h1 {
+                font-size: 1.8em;
+                margin-bottom: 15px;
+            }
+
+            nav a {
+                display: block; /* Stack nav links vertically */
+                margin: 5px 0; /* Adjust margin */
+            }
+
+            .back-button,
+            .add-to-cart-btn {
+                width: 100%; /* Full width buttons */
+                margin-left: 0;
+                margin-right: 0;
+            }
+
+            .detail-section label {
+                font-size: 0.95em;
+            }
+
+            .detail-section p {
+                font-size: 0.9em;
+            }
+        }
+
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.5em;
+            }
+            .image-gallery img {
+                height: 150px; /* Reduce image height on very small screens */
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- This is our navigation bar at the top of the page -->
+    <nav>
+        <a href="home.html">Home Page</a> <!-- Link to the home page -->
+        <a href="hotels.php">Hotels Page</a> <!-- Link to the hotels page -->
+        <a href="#">About Us</a> <!-- Link to an "About Us" page (not made yet) -->
+        <a href="#">Contact Us</a> <!-- Link to a "Contact Us" page (not made yet) -->
+    </nav>
+
+    <!-- This is the main box for showing all the details of an item -->
+    <div class="container">
+        <h1 id="detail-title">Loading Details...</h1> <!-- The main title of this page, will change when details load -->
+        <div id="loading-message">Fetching details... please wait!</div> <!-- Message shown while details are loading -->
+        <div id="detail-content" style="display: none;"> <!-- This part is hidden until details are loaded -->
+            <div id="image-gallery" class="image-gallery">
+                <!-- Pictures of the item will show up here, dynamically added by JavaScript -->
+            </div>
+            <div class="detail-section">
+                <label>Business Name:</label>
+                <p id="business-name"></p> <!-- This is where the business name will appear -->
+            </div>
+            <div class="detail-section">
+                <label>What kind of business:</label>
+                <p id="business-type"></p> <!-- This is where the business type (hotel, restaurant, vehicle) will appear -->
+            </div>
+            <div class="detail-section">
+                <label>Where it is located:</label>
+                <p id="location"></p> <!-- This is where the location will appear -->
+            </div>
+            <div class="detail-section" id="price-section">
+                <label id="price-label"></label> <!-- This label will say "Price Per Night:", "Price Per Person:", etc. -->
+                <p id="price-value"></p> <!-- This is where the price will appear -->
+            </div>
+            <div class="detail-section" id="rooms-section" style="display: none;">
+                <label>Number of Rooms:</label>
+                <p id="num-rooms"></p> <!-- This is where the number of rooms will appear (only for hotels) -->
+            </div>
+            <div class="detail-section">
+                <label>Phone Number:</label>
+                <p id="contact-no"></p> <!-- This is where the contact phone number will appear -->
+            </div>
+            <div class="detail-section">
+                <label>Email Address:</label>
+                <p id="email"></p> <!-- This is where the email address will appear -->
+            </div>
+            <button id="add-to-cart-detail-btn" class="add-to-cart-btn" style="display: none;">Add to Cart</button> <!-- Button to add this item to the cart -->
+        </div>
+        <a href="javascript:history.back()" class="back-button">Go Back to Previous Page</a> <!-- Button to go back to the page we came from -->
+    </div>
+
+    <script>
+        // This code runs when the whole page is ready to go!
+        document.addEventListener('DOMContentLoaded', () => {
+            // We get information from the web address (URL) that was used to open this page
+            const urlParams = new URLSearchParams(window.location.search);
+            const itemId = urlParams.get('id'); // This is the item's special ID number (like 1, 2, 3)
+            const itemType = urlParams.get('type'); // This tells us if it's a 'hotel', 'restaurant', or 'vehicle'
+
+            // We find different parts of our page using their unique IDs
+            const pageTitleElement = document.getElementById('detail-title');
+            const loadingMessageElement = document.getElementById('loading-message');
+            const detailContentArea = document.getElementById('detail-content');
+            const businessNameParagraph = document.getElementById('business-name');
+            const businessTypeParagraph = document.getElementById('business-type');
+            const locationParagraph = document.getElementById('location');
+            const priceSectionDiv = document.getElementById('price-section');
+            const priceLabelElement = document.getElementById('price-label');
+            const priceValueParagraph = document.getElementById('price-value');
+            const roomsSectionDiv = document.getElementById('rooms-section');
+            const numRoomsParagraph = document.getElementById('num-rooms');
+            const contactNoParagraph = document.getElementById('contact-no');
+            const emailParagraph = document.getElementById('email');
+            const addToCartButton = document.getElementById('add-to-cart-detail-btn');
+
+            // We check if we have the important info (ID and type) from the URL
+            if (!itemId || !itemType) {
+                pageTitleElement.textContent = "Oops! Something is missing.";
+                loadingMessageElement.textContent = "We need both an 'id' and 'type' in the web address to show details. Please go back and try again.";
+                return; // Stop here if important info is missing
+            }
+
+            // This function gets the detailed information about the item from our server
+            const fetchItemDetails = async () => {
+                try {
+                    // We ask our PHP file (fetch_card_details.php) for the details of this specific item
+                    const response = await fetch(`fetch_card_details.php?id=${encodeURIComponent(itemId)}&type=${encodeURIComponent(itemType)}`);
+                    const result = await response.json(); // We get the answer and turn it into a readable object
+
+                    // If we got the data successfully from the server
+                    if (result.success && result.data) {
+                        const itemDetails = result.data; // This is the item's information
+                        pageTitleElement.textContent = itemDetails.businessName || 'Item Details'; // Set the main title of the page
+
+                        // We show all the pictures for this item in the image gallery
+                        const imageGalleryDiv = document.getElementById('image-gallery');
+                        imageGalleryDiv.innerHTML = ''; // Clear any old pictures that might be there
+                        // We split the image names if there are many, and clean them up
+                        const images = (itemDetails.image || '').split(',').map(img => img.trim()).filter(img => img !== '');
+
+                        if (images.length > 0) {
+                            // If there are pictures, we create an image tag for each one and add it to the page
+                            images.forEach(imageSource => {
+                                const imgElement = document.createElement('img');
+                                imgElement.src = imageSource; // Set the picture source (where the image file is)
+                                imgElement.alt = itemDetails.businessName || 'Item Image'; // Text for the picture if it can't load
+                                imageGalleryDiv.appendChild(imgElement); // Add the picture to the gallery on the page
+                            });
+                        } else {
+                            // If no pictures are available, show a placeholder image
+                            const imgElement = document.createElement('img');
+                            imgElement.src = 'https://via.placeholder.com/400x300?text=No+Image+Available'; // A generic "no image" picture
+                            imgElement.alt = 'No Image';
+                            imageGalleryDiv.appendChild(imgElement);
+                        }
+
+                        // We fill in all the details on the page using the information we got
+                        businessNameParagraph.textContent = itemDetails.businessName || 'Not Available';
+                        businessTypeParagraph.textContent = itemDetails.businessType || 'Not Available';
+                        locationParagraph.textContent = itemDetails.location || 'Not Available';
+                        contactNoParagraph.textContent = itemDetails.contact_no || 'Not Available';
+                        emailParagraph.textContent = itemDetails.email || 'Not Available';
+
+                        // We show different price information based on the type of business
+                        if (itemDetails.businessType === 'hotel') {
+                            priceLabelElement.textContent = 'Price Per Night:';
+                            priceValueParagraph.textContent = itemDetails.pricePerNight ? `$${parseFloat(itemDetails.pricePerNight).toFixed(2)}` : 'Not Available';
+                            roomsSectionDiv.style.display = 'block'; // Show the "Number of Rooms" section for hotels
+                            numRoomsParagraph.textContent = itemDetails.numRooms || 'Not Available';
+                        } else if (itemDetails.businessType === 'restaurant') {
+                            priceLabelElement.textContent = 'Price Per Person:';
+                            priceValueParagraph.textContent = itemDetails.pricePerPax ? `$${parseFloat(itemDetails.pricePerPax).toFixed(2)}` : 'Not Available';
+                            roomsSectionDiv.style.display = 'none'; // Hide the "Number of Rooms" section for restaurants
+                        } else if (itemDetails.businessType === 'vehicle') {
+                            priceLabelElement.textContent = 'Price Per Kilometer:';
+                            priceValueParagraph.textContent = itemDetails.price_for_kilometer ? `$${parseFloat(itemDetails.price_for_kilometer).toFixed(2)}` : 'Not Available';
+                            roomsSectionDiv.style.display = 'none'; // Hide the "Number of Rooms" section for vehicles
+                        } else {
+                            priceSectionDiv.style.display = 'none'; // Hide the price section if the type is unknown
+                            roomsSectionDiv.style.display = 'none'; // Hide the rooms section if the type is unknown
+                        }
+
+                        // Hide the loading message and show the actual details content
+                        loadingMessageElement.style.display = 'none';
+                        detailContentArea.style.display = 'block';
+
+                        // Show the "Add to Cart" button and make it work
+                        addToCartButton.style.display = 'block';
+                        let itemPrice = 0;
+                        let itemPriceDisplay = '';
+
+                        switch(itemType) {
+                            case 'hotel':
+                                itemPrice = parseFloat(itemDetails.pricePerNight || 0);
+                                itemPriceDisplay = `$${itemPrice.toFixed(2)} per night`;
+                                break;
+                            case 'restaurant':
+                                itemPrice = parseFloat(itemDetails.pricePerPax || 0);
+                                itemPriceDisplay = `$${itemPrice.toFixed(2)} per person`;
+                                break;
+                            case 'vehicle':
+                                itemPrice = parseFloat(itemDetails.price_for_kilometer || 0);
+                                itemPriceDisplay = `$${itemPrice.toFixed(2)} per kilometer`;
+                                break;
+                        }
+
+                        addToCartButton.onclick = () => {
+                            // When the button is clicked, add the item to the cart
+                            addToCart(itemDetails.ID, itemType, itemDetails.businessName, itemPrice, itemPriceDisplay, itemDetails.username || '');
+                        };
+
+                    } else {
+                        // If we couldn't get the data, show an error message
+                        pageTitleElement.textContent = "Details Not Found";
+                        loadingMessageElement.textContent = result.message || "Couldn't find details for this item. Sorry, please try again!";
+                        detailContentArea.style.display = 'none'; // Hide the details section
+                        addToCartButton.style.display = 'none'; // Hide the add to cart button
+                    }
+                } catch (error) {
+                    // If there's any problem with the internet or reading data, show an error
+                    console.error('Error getting item details:', error); // Print the error in the browser's developer tools
+                    pageTitleElement.textContent = "Error!";
+                    loadingMessageElement.textContent = "Something went wrong while getting details. Please check your internet and try again.";
+                    detailContentArea.style.display = 'none'; // Hide the details section
+                    addToCartButton.style.display = 'none'; // Hide the add to cart button
+                }
+            };
+
+            // We start fetching and showing details when the page is ready
+            fetchItemDetails();
+        });
+
+        // This function shows a little message at the bottom-right of the screen, like "Item added!"
+        function showNotification(message) {
+            const notificationElement = document.createElement('div'); // Make a new 'div' for the message
+            notificationElement.className = 'notification'; // Give it the "notification" style
+            notificationElement.textContent = message; // Put the message text inside
+            document.body.appendChild(notificationElement); // Add the message box to the main part of the page
+            
+            // After 3 seconds (3000 milliseconds), we make the message disappear
+            setTimeout(() => {
+                notificationElement.remove(); // Remove the message box from the page
+            }, 3000);
+        }
+
+        // This function adds an item to our shopping cart (saved in the browser's local storage)
+        function addToCart(itemId, itemType, businessName, price, priceDisplay, sellerUsername) {
+            let currentCart = JSON.parse(localStorage.getItem('cart')) || []; // Get our current cart, or start with an empty list
+            
+            // Make a new item object for the cart with all its details
+            const newItemInCart = {
+                id: itemId,
+                type: itemType,
+                name: businessName,
+                price: price,
+                priceDisplay: priceDisplay,
+                sellerUsername: sellerUsername // Include seller's username
+            };
+            
+            currentCart.push(newItemInCart); // Add the new item to the end of our cart list
+            localStorage.setItem('cart', JSON.stringify(currentCart)); // Save the updated cart back to local storage
+            console.log('Cart after adding item:', currentCart); // Log the cart content
+            showNotification('Item added to cart successfully!'); // Show a message that it was added
+        }
+    </script>
+</body>
+</html>
